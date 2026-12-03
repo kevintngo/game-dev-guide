@@ -1,0 +1,29 @@
+---
+import { conceptPath, type Concept } from '../lib/concepts';
+
+interface Props {
+  previous?: Concept | undefined;
+  next?: Concept | undefined;
+}
+
+const { previous, next } = Astro.props;
+---
+
+<nav class="pager" aria-label="Previous and next concept">
+  {
+    previous && (
+      <a href={conceptPath(previous)} rel="prev">
+        <span class="pager-label">Previous concept</span>
+        <span class="pager-title">{previous.data.title}</span>
+      </a>
+    )
+  }
+  {
+    next && (
+      <a href={conceptPath(next)} rel="next">
+        <span class="pager-label">Next concept</span>
+        <span class="pager-title">{next.data.title}</span>
+      </a>
+    )
+  }
+</nav>

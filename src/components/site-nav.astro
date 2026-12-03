@@ -1,0 +1,64 @@
+---
+import { topics } from '../data/topics';
+import { conceptPath, getConcepts, glossaryPath, topicPath } from '../lib/concepts';
+import { withBase } from '../lib/paths';
+
+/** The main navigation: the overview, the topics and two reference pages. Nothing folds away. */
+interface Props {
+  /** Shown to assistive technology, and must be unique per page. */
+  label: string;
+}
+
+const { label } = Astro.props;
+const concepts = await getConcepts();
+const current = Astro.url.pathname;
+const home = withBase('/');
+const isCurrent = (path: string) => (current === path ? 'page' : undefined);
+
+/** A topic is marked on its own page, and also while you read one of its concepts. */
+function topicState(id: (typeof topics)[number]['id']): 'page' | 'true' | undefined {
+  if (current === topicPath(id)) return 'page';
+  const inside = concepts.some((concept) => concept.data.topic === id && current === conceptPath(concept));
+  return inside ? 'true' : undefined;
+}
+
+const referenceLinks = [
+  { href: withBase('/concepts/'), label: 'All concepts' },
+  { href: glossaryPath(), label: 'Glossary' },
+];
+---
+
+<nav class="nav" aria-label={label}>
+  <ul>
+    <li>
+      <a class="nav-link" href={home} aria-current={isCurrent(home)}>Overview</a>
+    </li>
+  </ul>
+
+  <h2 class="nav-heading">Topics</h2>
+  <ul>
+    {
+      topics.map((topic) => (
+        <li>
+          <a class="nav-link" href={topicPath(topic.id)} aria-current={topicState(topic.id)}>
+            <span class="marker" style={`--marker: ${topic.marker}`} />
+            {topic.title}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <h2 class="nav-heading">Reference</h2>
+  <ul>
+    {
+      referenceLinks.map((link) => (
+        <li>
+          <a class="nav-link" href={link.href} aria-current={isCurrent(link.href)}>
+            {link.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

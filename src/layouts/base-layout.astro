@@ -1,0 +1,166 @@
+---
+import '@fontsource-variable/public-sans/wght.css';
+import '@fontsource-variable/inter-tight/wght.css';
+import '@fontsource-variable/geist-mono/wght.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/layout.css';
+import '../styles/components.css';
+import '../styles/demo-stage.css';
+
+import geistMono from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
+import interTight from '@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url';
+import publicSans from '@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2?url';
+
+import Icon from '../components/icon.astro';
+import SearchDialog from '../components/search-dialog.astro';
+import SiteMark from '../components/site-mark.astro';
+import SiteNav from '../components/site-nav.astro';
+import ThemeToggle from '../components/theme-toggle.astro';
+import { site } from '../data/site';
+import { POSTER_PREFIX, THUMB_PREFIX } from '../scripts/frame-cache.ts';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = site.description } = Astro.props;
+const pageTitle = title ? `${title} · ${site.name}` : site.name;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0c10" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    {
+      // Fetch the fonts with the page, so text is drawn once and does not change face after first paint.
+      [publicSans, interTight, geistMono].map((href) => (
+        <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />
+      ))
+    }
+    <script is:inline>
+      // Set the theme before first paint. Follows the system setting until the reader picks one.
+      (function () {
+        var theme;
+        try {
+          theme = localStorage.getItem('theme');
+        } catch (error) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href={withBase('/')}>
+          <SiteMark class="brand-mark" />
+          <span class="brand-name">{site.name}</span>
+        </a>
+        <div class="topbar-actions">
+          <button class="icon-button" type="button" data-search-open aria-label="Search the guide">
+            <Icon name="search" />
+          </button>
+          <button class="icon-button" type="button" data-nav-open aria-label="Open the menu" aria-haspopup="dialog">
+            <Icon name="menu" />
+          </button>
+        </div>
+      </header>
+
+      <aside class="sidebar" aria-label="Guide">
+        <a class="brand" href={withBase('/')}>
+          <SiteMark class="brand-mark" />
+          <span class="brand-name">{site.name}</span>
+        </a>
+        <button class="search-trigger" type="button" data-search-open aria-keyshortcuts="Meta+K Control+K">
+          <Icon name="search" />
+          Search
+          <kbd data-shortcut-hint>Ctrl K</kbd>
+        </button>
+        <SiteNav label="Main" />
+        <div class="sidebar-foot">
+          <ThemeToggle />
+        </div>
+      </aside>
+
+      <div class="shell-main">
+        <main class="main" id="main" tabindex="-1">
+          <div class="page">
+            <slot />
+          </div>
+        </main>
+
+        <footer class="site-footer">
+          <div class="site-footer-inner">
+            <p>A visual guide for people who build games with AI.</p>
+            <ul>
+              <li><a href={withBase('/concepts/')}>All concepts</a></li>
+              <li><a href={withBase('/glossary/')}>Glossary</a></li>
+              <li><a href={withBase('/accessibility/')}>Accessibility</a></li>
+            </ul>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <dialog class="nav-dialog" id="nav-dialog" aria-label="Menu">
+      <div class="nav-dialog-head">
+        <a class="brand" href={withBase('/')}>
+          <SiteMark class="brand-mark" />
+          <span class="brand-name">{site.name}</span>
+        </a>
+        <button class="icon-button" type="button" data-nav-close aria-label="Close the menu">
+          <Icon name="close" />
+        </button>
+      </div>
+      <SiteNav label="Menu" />
+      <div class="sidebar-foot">
+        <ThemeToggle />
+      </div>
+    </dialog>
+
+    <SearchDialog />
+
+    <script is:inline define:vars={{ thumbPrefix: THUMB_PREFIX, posterPrefix: POSTER_PREFIX }}>
+      // Put back the still frames this session has already drawn, before first paint,
+      // so pictures do not pop in on every page.
+      (function () {
+        try {
+          var theme = document.documentElement.dataset.theme;
+          document.querySelectorAll('[data-demo-thumb]').forEach(function (target) {
+            var url = sessionStorage.getItem(thumbPrefix + theme + ':' + target.dataset.demoThumb);
+            if (!url) return;
+            var image = new Image(480, 300);
+            image.alt = '';
+            image.setAttribute('data-ready', '');
+            image.src = url;
+            target.append(image);
+          });
+          document.querySelectorAll('demo-stage').forEach(function (stage) {
+            var viewport = stage.querySelector('[data-viewport]');
+            var url = sessionStorage.getItem(posterPrefix + theme + ':' + stage.dataset.demo + ':' + stage.dataset.variant);
+            if (!url || !viewport) return;
+            viewport.style.backgroundImage = 'url("' + url + '")';
+            viewport.setAttribute('data-poster', '');
+          });
+        } catch (error) {}
+      })();
+    </script>
+
+    <script>
+      import '../scripts/site-chrome.ts';
+    </script>
+  </body>
+</html>

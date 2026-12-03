@@ -1,0 +1,64 @@
+---
+import Icon from './icon.astro';
+import { glossary } from '../data/glossary';
+import { getTopic, topics } from '../data/topics';
+import { conceptPath, getConcepts, glossaryPath, topicPath } from '../lib/concepts';
+
+/** A small search over concepts, topics and glossary terms. The index ships inline. */
+const concepts = await getConcepts();
+
+const index = [
+  ...concepts.map((concept) => ({
+    title: concept.data.title,
+    detail: concept.data.summary,
+    kind: `Concept in ${getTopic(concept.data.topic).title}`,
+    href: conceptPath(concept),
+    words: `${concept.data.title} ${concept.data.summary} ${concept.data.caption}`,
+  })),
+  ...topics.map((topic) => ({
+    title: topic.title,
+    detail: topic.summary,
+    kind: 'Topic',
+    href: topicPath(topic.id),
+    words: `${topic.title} ${topic.summary}`,
+  })),
+  ...glossary.map((entry) => ({
+    title: entry.term,
+    detail: entry.definition,
+    kind: 'Glossary',
+    href: glossaryPath(entry.id),
+    words: `${entry.term} ${entry.expansion ?? ''}`,
+  })),
+];
+---
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title">
+  <h2 class="visually-hidden" id="search-title">Search the guide</h2>
+  <div class="search-field">
+    <Icon name="search" />
+    <label class="visually-hidden" for="search-input">Search concepts, topics and glossary terms</label>
+    <input
+      class="search-input"
+      id="search-input"
+      type="text"
+      role="combobox"
+      aria-expanded="true"
+      aria-controls="search-results"
+      aria-autocomplete="list"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="Search concepts and terms"
+    />
+    <button class="icon-button" type="button" data-search-close aria-label="Close search">
+      <Icon name="close" />
+    </button>
+  </div>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="visually-hidden" role="status" data-search-status></p>
+  <p class="search-foot">Use the up and down arrow keys to move, Enter to open and Escape to close.</p>
+  <script type="application/json" id="search-index" set:html={JSON.stringify(index)} />
+</dialog>
+
+<script>
+  import '../scripts/search-dialog.ts';
+</script>

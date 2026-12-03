@@ -1,0 +1,81 @@
+---
+import Breadcrumbs from '../components/breadcrumbs.astro';
+import BaseLayout from '../layouts/base-layout.astro';
+import { withBase } from '../lib/paths';
+---
+
+<BaseLayout
+  title="Accessibility"
+  description="How this guide is built to meet the Web Content Accessibility Guidelines 2.2 at level AAA."
+>
+  <Breadcrumbs items={[{ label: 'Accessibility' }]} />
+
+  <header class="page-head">
+    <h1>Accessibility</h1>
+    <p class="lead">
+      This guide is built to meet the Web Content Accessibility Guidelines 2.2 at level AAA, the strictest of the three
+      levels.
+    </p>
+  </header>
+
+  <div class="prose">
+    <h2 id="what-we-did">What that means here</h2>
+
+    <h3>Seeing</h3>
+    <ul>
+      <li>All text has a contrast ratio of at least 7 to 1 against its background, in both the light and the dark theme.</li>
+      <li>You can switch between a light and a dark theme. The site follows your system setting until you choose.</li>
+      <li>Lines of text stay under 80 characters, are never justified, and have generous spacing.</li>
+      <li>The page can be zoomed to 200 percent without scrolling sideways to read.</li>
+      <li>Nothing is said by colour alone. The current page in the menu is also marked with a bar and bold text.</li>
+      <li>No decoration contains text. Decorative images are hidden from screen readers.</li>
+    </ul>
+
+    <h3>Moving and pointing</h3>
+    <ul>
+      <li>Everything works with a keyboard alone, including every slider, switch and button in the 3D demos.</li>
+      <li>Keyboard focus is always shown with a clear outline, and nothing covers the focused item.</li>
+      <li>Every button and menu link is at least 44 by 44 pixels.</li>
+      <li>You never need to drag. The view angle of each demo also has a slider.</li>
+      <li>The only keyboard shortcut, for search, uses a modifier key so it cannot fire by accident.</li>
+    </ul>
+
+    <h3>Motion</h3>
+    <ul>
+      <li>Every demo has a pause button.</li>
+      <li>
+        If your system is set to reduce motion, demos start paused on a still frame and interface transitions are
+        switched off. You can still press play.
+      </li>
+      <li>Demos only run while they are on screen. Nothing flashes.</li>
+    </ul>
+
+    <h3>Reading and understanding</h3>
+    <ul>
+      <li>Every demo has a written description that says what it shows, so no idea depends on seeing the animation.</li>
+      <li>The text is written in short sentences and plain words.</li>
+      <li>
+        Specialist words link to the <a href={withBase('/glossary/')}>glossary</a>, and abbreviations are spelled out where they
+        first appear.
+      </li>
+      <li>Every page shows where you are, and you can reach any page through the menu, the search or the list of all concepts.</li>
+      <li>Nothing changes or moves you to another page unless you ask for it.</li>
+    </ul>
+
+    <h2 id="limits">Known limits</h2>
+    <ul>
+      <li>
+        The 3D demos are drawn with WebGL. If your browser cannot run it, the demo area says so, and the written
+        description and the rest of the page still work.
+      </li>
+      <li>
+        The demos are visual explanations. A screen reader gets the description and the current values of the controls,
+        not the moving picture itself.
+      </li>
+      <li>
+        This statement describes how the site was designed and tested by its makers. It has not been audited by an
+        outside party.
+      </li>
+    </ul>
+  </div>
+</BaseLayout>

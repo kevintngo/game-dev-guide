@@ -1,0 +1,67 @@
+Entries removed from src/data/decorations.ts. Paste one back to use its tile again.
+
+  {
+    name: 'worlds-at-scale',
+    prompt: prompt(
+      'a top-down map of scattered islands built from clusters of overlapping squares of different sizes, dense in the middle and breaking apart into single squares toward the edges.',
+      'neon lime #adff00 background, very dark green #004012 island squares, strong blue #115ef3 squares for water',
+    ),
+    fallback: {
+      seed: 15,
+      pattern: 'islands',
+      background: '#adff00',
+      inks: ['#004012', '#115ef3'],
+    },
+  },
+  {
+    name: 'drawing-the-frame',
+    prompt: prompt(
+      'one large triangle drawn on a coarse pixel grid, its slanted edges breaking into clear stair-steps, the top half filled in solid and the lower half still empty outlines of squares.',
+      'sky blue #3fb5fe background, near black #0b0b0d filled pixels, white #ffffff empty grid squares',
+    ),
+    fallback: {
+      seed: 45,
+      pattern: 'ridges',
+      background: '#3fb5fe',
+      inks: ['#0b0b0d', '#ffffff'],
+    },
+  },
+  {
+    name: 'animation',
+    prompt: prompt(
+      'five poses of one simple jointed figure built from squares, side by side and overlapping, each a little further through a walking stride, like frames of a walk cycle.',
+      'vivid red #ec0648 background, white #ffffff figure in front, soft pink #ffc4d8 earlier poses behind it',
+    ),
+    fallback: {
+      seed: 51,
+      pattern: 'ridges',
+      background: '#ec0648',
+      inks: ['#ffc4d8', '#ffffff'],
+    },
+  },
+  {
+    name: 'physics-and-collision',
+    prompt: prompt(
+      'a pile of squares and circles that have fallen and stacked against the bottom edge, with three more still in the air leaving short dotted trails.',
+      'near black #0b0b0d background, neon lime #adff00 shapes, white #ffffff dotted trails',
+    ),
+    fallback: {
+      seed: 57,
+      pattern: 'islands',
+      background: '#0b0b0d',
+      inks: ['#adff00', '#ffffff'],
+    },
+  },
+  {
+    name: 'online-play',
+    prompt: prompt(
+      'two solid squares in opposite corners joined by two dotted lines of small packets travelling between them, each square followed by a faint dithered ghost copy of itself.',
+      'very dark green #004012 background, pale cyan #99edff squares and ghosts, white #ffffff packets',
+    ),
+    fallback: {
+      seed: 63,
+      pattern: 'static',
+      background: '#004012',
+      inks: ['#99edff', '#ffffff'],
+    },
+  },

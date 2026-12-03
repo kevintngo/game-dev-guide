@@ -1,0 +1,53 @@
+---
+import Breadcrumbs from '../../components/breadcrumbs.astro';
+import ConceptCard from '../../components/concept-card.astro';
+import { topics } from '../../data/topics';
+import BaseLayout from '../../layouts/base-layout.astro';
+import { conceptsInTopic, getConcepts, topicPath } from '../../lib/concepts';
+
+const concepts = await getConcepts();
+---
+
+<BaseLayout title="All concepts" description="Every concept in the guide, by topic.">
+  <Breadcrumbs items={[{ label: 'All concepts' }]} />
+
+  <header class="page-head">
+    <h1>All concepts</h1>
+    <p class="lead">{concepts.length} ideas in {topics.length} topics. Each page stands on its own.</p>
+  </header>
+
+  <div class="stack">
+    {
+      topics.map((topic) => (
+        <section class="all-topic" aria-labelledby={`all-${topic.id}`}>
+          <h2 id={`all-${topic.id}`}>
+            <a href={topicPath(topic.id)}>{topic.title}</a>
+          </h2>
+          <div class="concept-list">
+            {conceptsInTopic(concepts, topic.id).map((concept) => (
+              <ConceptCard concept={concept} heading="h3" />
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .all-topic h2 {
+    margin-bottom: var(--space-5);
+    scroll-margin-top: calc(var(--topbar-height) + var(--space-5));
+  }
+
+  .all-topic h2 a {
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .all-topic h2 a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.14em;
+  }
+</style>

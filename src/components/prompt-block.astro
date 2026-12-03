@@ -1,0 +1,31 @@
+---
+import DottedFrame from './dotted-frame.astro';
+import Icon from './icon.astro';
+
+interface Props {
+  text: string;
+  /** Names the concept in the copy button, so the button makes sense out of context. */
+  subject: string;
+}
+
+const { text, subject } = Astro.props;
+const id = `prompt-${subject.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+---
+
+<div class="prompt">
+  <DottedFrame />
+  <div class="prompt-head">
+    <span class="prompt-label">Paste into your prompt</span>
+    <button class="button button-quiet button-small copy-button" type="button" data-copy={id}>
+      <Icon name="copy" />
+      <span data-copy-label>Copy</span>
+      <span class="visually-hidden"> the prompt line for {subject}</span>
+    </button>
+  </div>
+  <p class="prompt-text" id={id}>{text}</p>
+  <span class="visually-hidden" role="status" data-copy-status></span>
+</div>
+
+<script>
+  import '../scripts/copy-button.ts';
+</script>

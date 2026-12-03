@@ -1,0 +1,40 @@
+---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import DottedFrame from './dotted-frame.astro';
+import { getDecoration } from '../data/decorations';
+import { buildMosaic } from '../lib/mosaic';
+import { withBase } from '../lib/paths';
+
+/**
+ * A square decoration in a floating dotted frame. Shows the generated image
+ * from public/decorations when it exists, and a drawn mosaic until then.
+ * Purely decorative, so it is hidden from assistive technology.
+ */
+interface Props {
+  name: string;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+const decoration = getDecoration(name);
+// Look from the project root. During a build this component runs from a bundled copy, so a path
+// relative to this file would miss the public folder.
+const generated = existsSync(join(process.cwd(), 'public', 'decorations', `${name}.webp`));
+const size = 24;
+const rects = generated ? [] : buildMosaic(decoration.fallback, size);
+---
+
+<div class:list={['tile', className]} aria-hidden="true">
+  {
+    generated ? (
+      <img class="tile-art" src={withBase(`/decorations/${name}.webp`)} alt="" width="512" height="512" loading="lazy" decoding="async" />
+    ) : (
+      <svg class="tile-art" viewBox={`0 0 ${size} ${size}`} shape-rendering="crispEdges" focusable="false">
+        <rect width={size} height={size} fill={decoration.fallback.background} />
+        {rects.map((rect) => <rect x={rect.x} y={rect.y} width={rect.width} height="1" fill={rect.fill} />)}
+      </svg>
+    )
+  }
+  <DottedFrame />
+</div>

@@ -1,0 +1,73 @@
+---
+import { render } from 'astro:content';
+import Breadcrumbs from '../../components/breadcrumbs.astro';
+import DemoStage from '../../components/demo-stage.astro';
+import Pager from '../../components/pager.astro';
+import PromptBlock from '../../components/prompt-block.astro';
+import { getTopic } from '../../data/topics';
+import BaseLayout from '../../layouts/base-layout.astro';
+import { conceptPath, getConcepts, topicPath, type Concept } from '../../lib/concepts';
+
+export async function getStaticPaths() {
+  const concepts = await getConcepts();
+  return concepts.map((concept, index) => ({
+    params: { slug: concept.id },
+    props: { concept, previous: concepts[index - 1], next: concepts[index + 1] },
+  }));
+}
+
+interface Props {
+  concept: Concept;
+  previous?: Concept;
+  next?: Concept;
+}
+
+const { concept, previous, next } = Astro.props;
+const { title, summary, caption, prompt } = concept.data;
+const topic = getTopic(concept.data.topic);
+const concepts = await getConcepts();
+const related = concept.data.related
+  .map((id) => concepts.find((entry) => entry.id === id))
+  .filter((entry): entry is Concept => entry !== undefined);
+
+const { Content } = await render(concept);
+---
+
+<BaseLayout title={title} description={`${summary} ${caption}`}>
+  <Breadcrumbs items={[{ label: topic.title, href: `${topicPath(topic.id)}#${concept.id}` }, { label: title }]} />
+
+  <article class="concept">
+    <header class="page-head">
+      <h1>{title}</h1>
+      <p class="lead">{summary}</p>
+    </header>
+
+    <DemoStage demo={concept.id} title={title} caption={caption} />
+
+    <section class="concept-section" aria-labelledby="prompt-line-title">
+      <h2 id="prompt-line-title">Prompt line</h2>
+      <PromptBlock text={prompt} subject={title} />
+    </section>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {
+      related.length > 0 && (
+        <section class="concept-section" aria-labelledby="related-title">
+          <h2 id="related-title">Related concepts</h2>
+          <ul class="link-row">
+            {related.map((entry) => (
+              <li>
+                <a href={conceptPath(entry)}>{entry.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <Pager previous={previous} next={next} />
+  </article>
+</BaseLayout>

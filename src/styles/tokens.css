@@ -1,0 +1,118 @@
+/*
+ * Design tokens.
+ *
+ * The palette, the 2px corners, the dotted rules and the pixel squares come
+ * from one reference palette. Text colours are picked so that every pairing used in
+ * the interface reaches a 7:1 contrast ratio (WCAG 2.2 AAA, 1.4.6), and
+ * control boundaries reach 3:1 (1.4.11).
+ */
+
+:root {
+  /* Brand colours. Used for marks, fills and 3D objects, not for small text. */
+  --brand-purple: #5718c0;
+  --brand-lilac: #ab77ff;
+  --brand-blue: #115ef3;
+  --brand-sky: #3fb5fe;
+  --brand-cyan: #99edff;
+  --brand-neon: #adff00;
+  --brand-pink: #ffc4d8;
+  --brand-red: #ec0648;
+  --brand-yellow: #fff000;
+  --brand-bronze: #403700;
+  --brand-green: #004012;
+  --brand-sage: #e5ece7;
+
+  /* Type */
+  --font-display: 'Inter Tight Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'Public Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --text-3xl: clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem);
+  --text-hero: clamp(2.75rem, 1.5rem + 5.2vw, 5.5rem);
+
+  --leading-body: 1.6;
+  --leading-tight: 1.04;
+
+  /* Space, on a 4px grid */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+
+  /* Shape */
+  --radius: 2px;
+  --radius-panel: 4px;
+  --target: 2.75rem; /* 44px minimum pointer target (2.5.5) */
+
+  /* Layout */
+  --sidebar-width: 18.5rem;
+  --measure: 68ch; /* under 80 characters per line (1.4.8) */
+  --page-max: 76rem;
+  --topbar-height: 0px;
+
+  /* Dotted rules: one dot every 8px. Used as masks, so
+     they take the current text colour and follow the theme. */
+  --dots-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='2'%3E%3Ccircle cx='1' cy='1' r='1'/%3E%3C/svg%3E");
+  --dots-y: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='8'%3E%3Ccircle cx='1' cy='1' r='1'/%3E%3C/svg%3E");
+
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  color-scheme: light;
+
+  --color-bg: #ffffff;
+  --color-surface: #f3f6f4;
+  --color-surface-strong: #e5ece7;
+  --color-ink: #0b0b0d;
+  --color-ink-soft: #45434a;
+  --color-line: #dfe3e0;
+  --color-line-strong: #86848c;
+  --color-accent: #5718c0;
+  --color-accent-soft: #f0eafb;
+  --color-on-accent: #ffffff;
+  --color-focus: #0b0b0d;
+  --color-stage: #eef2ef;
+  --color-backdrop: rgb(11 11 13 / 0.55);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg: #0d0c10;
+  --color-surface: #17161b;
+  --color-surface-strong: #24232a;
+  --color-ink: #f7f5fa;
+  --color-ink-soft: #c8c6ce;
+  --color-line: #2a2930;
+  --color-line-strong: #7d7b84;
+  --color-accent: #c0b1ff;
+  --color-accent-soft: #221a3a;
+  --color-on-accent: #0d0c10;
+  --color-focus: #f7f5fa;
+  --color-stage: #141318;
+  --color-backdrop: rgb(0 0 0 / 0.7);
+}
+
+@media (min-width: 62rem) {
+  :root {
+    --topbar-height: 0px;
+  }
+}
+
+@media (max-width: 61.99rem) {
+  :root {
+    --topbar-height: 3.75rem;
+  }
+}

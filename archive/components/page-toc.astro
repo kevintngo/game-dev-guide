@@ -1,0 +1,56 @@
+---
+interface Props {
+  items: { id: string; label: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav class="toc" aria-labelledby="toc-title" data-toc>
+  <h2 class="toc-title" id="toc-title">On this page</h2>
+  <ul>
+    {
+      items.map((item) => (
+        <li>
+          <a href={`#${item.id}`}>{item.label}</a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<script>
+  // Mark the section being read. A visual aid only, so it just sets aria-current.
+  const toc = document.querySelector<HTMLElement>('[data-toc]');
+  if (toc) {
+    const entries = [...toc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')]
+      .map((link) => ({ link, target: document.getElementById(decodeURIComponent(link.hash.slice(1))) }))
+      .filter((entry): entry is { link: HTMLAnchorElement; target: HTMLElement } => entry.target !== null);
+
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const line = window.innerHeight * 0.35;
+      let active = entries[0];
+      for (const entry of entries) {
+        if (entry.target.getBoundingClientRect().top <= line) active = entry;
+      }
+      for (const entry of entries) {
+        if (entry === active) entry.link.setAttribute('aria-current', 'location');
+        else entry.link.removeAttribute('aria-current');
+      }
+    };
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!queued) {
+          queued = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true },
+    );
+    update();
+  }
+</script>

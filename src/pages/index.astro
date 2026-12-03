@@ -1,0 +1,77 @@
+---
+import DecorationTile from '../components/decoration-tile.astro';
+import DemoStage from '../components/demo-stage.astro';
+import { topics } from '../data/topics';
+import BaseLayout from '../layouts/base-layout.astro';
+import { conceptsInTopic, getConcepts, topicPath } from '../lib/concepts';
+import { withBase } from '../lib/paths';
+
+const concepts = await getConcepts();
+const first = topics[0];
+---
+
+<BaseLayout>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow">A visual guide to game development</p>
+      <h1 id="hero-title">See how games <span class="mark">work</span></h1>
+      <p class="lead">
+        {concepts.length} ideas that decide whether a game works and feels right. Each has a live 3D demo you can play
+        with and a line to paste into your AI prompt.
+      </p>
+      <div class="actions">
+        {
+          first && (
+            <a class="button" href={topicPath(first.id)}>
+              Start with the first topic
+            </a>
+          )
+        }
+        <a class="button button-quiet" href={withBase('/concepts/')}>Browse all concepts</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <DemoStage
+        demo="hero-world"
+        title="A small level"
+        caption="A small game level floats on a slab of square tiles. A yellow block hops along a path around a hill, a camera on a pole turns to follow it, and the trees and a flag sway. It is a decoration and shows no single concept."
+        variant="hero"
+      />
+      <DecorationTile name="hero-swirl" class="tile-a" />
+      <DecorationTile name="hero-scribble" class="tile-b" />
+    </div>
+  </section>
+
+  <hr class="dotted-rule" />
+
+  <section class="topic-rows" aria-labelledby="topics-title">
+    <h2 id="topics-title">Topics</h2>
+    <ul role="list">
+      {
+        topics.map((topic) => {
+          const items = conceptsInTopic(concepts, topic.id);
+          const cover = items[0];
+          return (
+            <li class="topic-row">
+              <div class="topic-row-visual">
+                {cover && <div class="concept-thumb" data-demo-thumb={cover.id} aria-hidden="true" />}
+                <DecorationTile name={topic.tile} />
+              </div>
+              <div class="topic-row-text">
+                <h3>
+                  <a href={topicPath(topic.id)}>{topic.title}</a>
+                </h3>
+                <p>{topic.summary}</p>
+                <p class="topic-row-list">{items.map((item) => item.data.title).join(', ')}</p>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+</BaseLayout>
+
+<script>
+  import '../scripts/demo-thumbnails.ts';
+</script>

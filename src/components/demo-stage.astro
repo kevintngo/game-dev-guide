@@ -1,0 +1,70 @@
+---
+import Icon from './icon.astro';
+
+/**
+ * Shell for a live 3D demo. The markup works without JavaScript: the caption
+ * describes the scene in full. scripts/demo-stage-element.ts upgrades it when
+ * the stage scrolls into view.
+ */
+interface Props {
+  /** File name of the demo in src/demos, without the extension. */
+  demo: string;
+  title: string;
+  caption: string;
+  variant?: 'default' | 'hero';
+}
+
+const { demo, title, caption, variant = 'default' } = Astro.props;
+const captionId = `demo-caption-${demo}`;
+---
+
+<demo-stage data-demo={demo} data-variant={variant}>
+  <figure>
+    <div class="demo-viewport" data-viewport>
+      <canvas data-canvas role="img" aria-label={`3D demo: ${title}`} aria-describedby={captionId}></canvas>
+      <div class="demo-labels" data-labels aria-hidden="true"></div>
+      <p class="demo-status" data-status>Loading the 3D demo</p>
+      <noscript>
+        <p class="demo-status">This demo needs JavaScript. The text below describes what it shows.</p>
+      </noscript>
+    </div>
+    <div class="demo-panel">
+      <div class="demo-bar">
+        <button class="button button-quiet button-small" type="button" data-play disabled>
+          <Icon name="pause" class="icon-pause" />
+          <Icon name="play" class="icon-play" />
+          <span data-play-label>Pause</span>
+          <span class="visually-hidden"> the {title} demo</span>
+        </button>
+        <button class="button button-quiet button-small" type="button" data-reset disabled>
+          <Icon name="reset" />
+          Reset
+          <span class="visually-hidden"> the {title} demo</span>
+        </button>
+        <dl class="demo-readouts" data-readouts></dl>
+      </div>
+      <form class="demo-controls" data-controls aria-label={`Controls for the ${title} demo`}></form>
+    </div>
+    <figcaption class={variant === 'hero' ? 'visually-hidden' : 'demo-caption'} id={captionId}>{caption}</figcaption>
+  </figure>
+</demo-stage>
+
+<script>
+  import '../scripts/demo-stage-element.ts';
+</script>
+
+<style is:global>
+  demo-stage [data-play] .icon-play,
+  demo-stage[data-paused] [data-play] .icon-pause {
+    display: none;
+  }
+
+  demo-stage[data-paused] [data-play] .icon-play {
+    display: block;
+  }
+
+  .button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+</style>

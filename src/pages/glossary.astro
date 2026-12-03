@@ -1,0 +1,85 @@
+---
+import Breadcrumbs from '../components/breadcrumbs.astro';
+import { glossary } from '../data/glossary';
+import BaseLayout from '../layouts/base-layout.astro';
+import { conceptPath, getConcepts } from '../lib/concepts';
+
+const concepts = await getConcepts();
+const titles = new Map(concepts.map((concept) => [concept.id, concept.data.title]));
+
+const entries = [...glossary].sort((a, b) => a.term.localeCompare(b.term));
+const letters = [...new Set(entries.map((entry) => entry.term.charAt(0).toUpperCase()))];
+const sections = letters.map((letter) => ({
+  letter,
+  entries: entries.filter((entry) => entry.term.charAt(0).toUpperCase() === letter),
+}));
+---
+
+<BaseLayout title="Glossary" description="The words game developers use, each explained in plain language and shown in a demo.">
+  <Breadcrumbs items={[{ label: 'Glossary' }]} />
+
+  <header class="page-head">
+    <h1>Glossary</h1>
+    <p class="lead">
+      {entries.length} words the guide uses, in plain language. Each one comes with a picture of the demo that shows
+      it. Follow the link to see it move.
+    </p>
+  </header>
+
+  <nav class="letters" aria-label="Jump to a letter">
+    <ul>
+      {
+        letters.map((letter) => (
+          <li>
+            <a href={`#letter-${letter.toLowerCase()}`}>
+              <span class="visually-hidden">Words starting with </span>
+              {letter}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  {
+    sections.map((section) => (
+      <section class="glossary-section" aria-labelledby={`letter-${section.letter.toLowerCase()}`}>
+        <h2 id={`letter-${section.letter.toLowerCase()}`}>{section.letter}</h2>
+        <dl class="glossary">
+          {section.entries.map((entry) => {
+            const title = titles.get(entry.concept);
+            return (
+              <div class="glossary-entry" id={entry.id}>
+                <dt>
+                  {entry.term}
+                  {entry.expansion && <span class="expansion">{entry.expansion}</span>}
+                </dt>
+                <dd>
+                  <div class="glossary-text">
+                    <p>{entry.definition}</p>
+                    {title && (
+                      <p class="glossary-demo">
+                        <a href={conceptPath(entry.concept)}>
+                          See it in the demo<span class="visually-hidden"> for {entry.term}</span>: {title}
+                        </a>
+                      </p>
+                    )}
+                  </div>
+                  {title && (
+                    <a class="glossary-thumb" href={conceptPath(entry.concept)} tabindex="-1" aria-hidden="true">
+                      <span class="concept-thumb" data-demo-thumb={entry.concept} />
+                    </a>
+                  )}
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      </section>
+    ))
+  }
+</BaseLayout>
+
+<script>
+  import '../scripts/demo-thumbnails.ts';
+</script>

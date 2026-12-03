@@ -1,0 +1,13 @@
+---
+/** The guide's mark: a square world with a small square moon. Decorative here: the link around it carries the name. */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<svg class={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+  <rect x="2" y="8" width="14" height="14"></rect>
+  <rect x="17" y="2" width="5" height="5"></rect>
+</svg>

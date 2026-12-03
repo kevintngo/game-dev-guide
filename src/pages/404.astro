@@ -1,0 +1,17 @@
+---
+import DecorationTile from '../components/decoration-tile.astro';
+import BaseLayout from '../layouts/base-layout.astro';
+import { withBase } from '../lib/paths';
+---
+
+<BaseLayout title="Page not found">
+  <div class="error-page">
+    <DecorationTile name="not-found" />
+    <h1>Page not found</h1>
+    <p class="lead">There is nothing at this address. The page may have moved, or the link may be wrong.</p>
+    <div class="actions">
+      <a class="button" href={withBase('/')}>Go to the overview</a>
+      <a class="button button-quiet" href={withBase('/concepts/')}>Browse all concepts</a>
+    </div>
+  </div>
+</BaseLayout>

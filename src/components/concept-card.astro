@@ -1,0 +1,27 @@
+---
+import { conceptPath, type Concept } from '../lib/concepts';
+
+/**
+ * A link to a concept with a still frame of its demo. The frame is rendered
+ * in the browser by scripts/demo-thumbnails.ts and is decorative: the title
+ * and the summary say everything the picture does.
+ */
+interface Props {
+  concept: Concept;
+  heading?: 'h2' | 'h3' | 'h4';
+}
+
+const { concept, heading: Heading = 'h3' } = Astro.props;
+---
+
+<article class="concept-card">
+  <div class="concept-thumb" data-demo-thumb={concept.id} aria-hidden="true"></div>
+  <Heading>
+    <a href={conceptPath(concept)}>{concept.data.title}</a>
+  </Heading>
+  <p>{concept.data.summary}</p>
+</article>
+
+<script>
+  import '../scripts/demo-thumbnails.ts';
+</script>
