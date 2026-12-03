@@ -658,6 +658,210 @@
 }
 
 /*
+ * One frame pulled apart into its layers. The stage stays dark in both themes, as the game is night
+ * art. layer-stack.ts writes --a (tilt), --sep (spread), --full (the finished frame on top) and
+ * --rows (the list), and per plane --lift and --op. The defaults are the spread-out, still stack.
+ */
+.stack {
+  container-type: inline-size;
+}
+
+.stack-stage {
+  --a: 1;
+  --sep: 1;
+  --full: 0;
+  --rows: 1;
+  --shift: -13%;
+  --squeeze: 0.54;
+  --gap: 9cqw;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-panel);
+  background: #0c0b12;
+  color: #f4f2ff;
+}
+
+.stack-backdrop {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  object-fit: cover;
+  filter: blur(24px) brightness(0.3) saturate(1.15);
+}
+
+.stack-scene {
+  position: absolute;
+  inset: 0;
+  perspective: 170cqw;
+  perspective-origin: 50% 45%;
+}
+
+.stack-tilt {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translate(calc(var(--shift) * var(--a)), calc(-4% * var(--a))) rotateX(calc(56deg * var(--a)))
+    rotateZ(calc(-34deg * var(--a))) scale(calc(1 - var(--squeeze) * var(--a)));
+}
+
+.stack-plane {
+  position: absolute;
+  inset: 0;
+  opacity: var(--op, 1);
+  outline: 1px solid rgb(255 255 255 / calc(0.28 * var(--sep)));
+  background: rgb(185 190 230 / calc(0.07 * var(--sep)));
+  transform: translateZ(
+    calc(((var(--i) - (var(--count) - 1) / 2) * var(--sep) + var(--lift, 0) * 0.4 * var(--sep)) * var(--gap))
+  );
+}
+
+.stack-plane-base {
+  background: none;
+}
+
+.stack-plane img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The film pass: a haze of grain and a vignette, and the finished frame over it while the stack is flat. */
+.stack-plane-top::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: var(--sep);
+  background: radial-gradient(ellipse at 50% 50%, rgb(255 200 140 / 0.05) 0%, transparent 45%, rgb(4 3 12 / 0.62) 100%);
+}
+
+.stack-plane-top img:not(.stack-frame) {
+  opacity: calc(0.35 * var(--sep));
+}
+
+.stack-plane-top .stack-frame {
+  z-index: 2;
+  opacity: var(--full);
+}
+
+.stack-list {
+  position: absolute;
+  top: 50%;
+  right: 3%;
+  display: grid;
+  gap: 1.6cqw;
+  width: 27%;
+  transform: translateY(-50%);
+}
+
+.stack-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.15em 0.9em;
+  align-items: center;
+  font-size: clamp(0.8125rem, 1.5cqw, 1.125rem);
+  line-height: 1.3;
+  transition: opacity 0.3s;
+}
+
+.stack.is-animated .stack-list li {
+  opacity: calc(0.45 * var(--rows));
+}
+
+.stack.is-animated .stack-list li.is-active {
+  opacity: var(--rows);
+}
+
+.stack-number {
+  display: grid;
+  place-items: center;
+  width: 1.75em;
+  height: 1.75em;
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.28);
+  color: rgb(255 255 255 / 0.7);
+  font-size: 0.85em;
+  font-weight: 650;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+
+.stack-list li.is-active .stack-number {
+  background: #c0b1ff;
+  box-shadow: none;
+  color: #141318;
+}
+
+.stack-title {
+  font-weight: 650;
+}
+
+.stack-text {
+  grid-column: 2;
+  color: rgb(244 242 255 / 0.66);
+  font-size: 0.8em;
+}
+
+.stack-toggle {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 1;
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: var(--radius);
+  background: rgb(12 11 18 / 0.7);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stack-toggle:hover {
+  background: rgb(12 11 18 / 0.9);
+}
+
+.stack-toggle:focus-visible {
+  outline: 2px solid #c0b1ff;
+  outline-offset: 2px;
+}
+
+/* Narrow: the stack fills the stage and the list goes underneath. */
+@container (max-width: 44rem) {
+  .stack-stage {
+    --shift: 0%;
+    --squeeze: 0.42;
+    --gap: 11cqw;
+    aspect-ratio: auto;
+  }
+
+  .stack-scene {
+    position: relative;
+    aspect-ratio: 16 / 9;
+  }
+
+  .stack-list {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: auto;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-4) var(--space-5);
+    transform: none;
+  }
+
+  .stack-list li {
+    font-size: var(--text-sm);
+  }
+}
+
+/*
  * Annotated cutout. Narrow: the art, then its notes as a numbered list. Wide: notes either side of
  * the art at the height of what they describe, with leader lines to their pins. The figure is the
  * container, so the switch follows the column's width rather than the window's.

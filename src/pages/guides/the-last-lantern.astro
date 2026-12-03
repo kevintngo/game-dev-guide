@@ -6,6 +6,7 @@ import ConceptCard from '../../components/concept-card.astro';
 import DumbbellChart from '../../components/dumbbell-chart.astro';
 import GuideFigure from '../../components/guide-figure.astro';
 import Icon from '../../components/icon.astro';
+import LayerStack from '../../components/layer-stack.astro';
 import LayerSteps from '../../components/layer-steps.astro';
 import LineupFigure from '../../components/lineup-figure.astro';
 import PageToc from '../../components/page-toc.astro';
@@ -138,6 +139,15 @@ const layers = [
     text: 'A last pass adds softness, a glow round bright lights, a film tone curve, grain and a vignette.',
     alt: 'The finished frame, slightly softer and warmer, with darker corners and fine grain.',
   },
+];
+
+// The same frame pulled apart, as the trailer shows it: each layer holds only what it adds.
+const stackLayers = [
+  { src: `${dir}/layers-1-painting.webp`, title: 'The painted map', text: 'One painting per land' },
+  { src: `${dir}/stack-shadows.webp`, title: 'Soft shadows', text: 'Stretched away from each fire' },
+  { src: `${dir}/stack-firelight.webp`, title: 'Firelight', text: 'Up to 28 lights' },
+  { src: `${dir}/stack-cast.webp`, title: 'The cast', text: 'Drawn from back to front' },
+  { src: `${dir}/stack-film.webp`, title: 'Film pass', text: 'Glow, grain and a vignette' },
 ];
 
 // Mean b* of one frame from each land, measured before and after the grade, yellowest first.
@@ -587,9 +597,23 @@ const tryIt = [
         </div>
         <div class="prose">
           <p>
-            The game is 2D: a painting with drawings on top. Shaders rebuild the light every frame. Choose a layer to build up
-            one frame.
+            The game is 2D: a painting with drawings on top. Shaders rebuild the light every frame, and every frame is built
+            in five layers: the painted map, soft shadows, firelight from up to 28 lights, the cast drawn back to front, and
+            last a film pass with a gentle glow, grain and a vignette, so the whole frame feels like one painting.
           </p>
+        </div>
+        <LayerStack
+          layers={stackLayers}
+          frame={`${dir}/layers-5-film.webp`}
+          label="One frame of the game pulled apart into five stacked layers: the painted road at the bottom, then a layer of soft shadows, a layer of orange firelight, the towers and monsters, and a thin film layer on top."
+          width={1400}
+          height={788}
+        >
+          One frame pulled apart, as in the trailer. The painting sits at the bottom and the film pass on top; each layer
+          lifts as it is named, then they fold back into the finished frame.
+        </LayerStack>
+        <div class="prose">
+          <p>Drawn together, each layer changes the ones under it. Choose a layer to build the same frame up one step at a time.</p>
         </div>
         <LayerSteps name="emberfall-layers" legend="Show the frame up to" layers={layers} width={1400} height={788} />
         <div class="prose">

@@ -1,0 +1,66 @@
+---
+import { withBase } from '../lib/paths';
+
+/**
+ * One frame pulled apart into its layers, as the trailer shows it: the flat frame tilts, its layers
+ * spread out one above another, each lifts as its row lights up, and they fold back into the frame.
+ * The list beside the stack is real text. Without script, or with reduced motion, the stack stays
+ * spread out and still. A button pauses the loop, and it stops on its own when out of view.
+ */
+interface Layer {
+  /** Only what this layer adds, on a transparent background. Null for a layer drawn with CSS alone. */
+  src: string | null;
+  title: string;
+  text: string;
+}
+
+interface Props {
+  layers: Layer[];
+  /** The finished frame: shown while the stack is flat, and blurred behind it. */
+  frame: string;
+  /** Names the whole picture for screen readers. */
+  label: string;
+  width: number;
+  height: number;
+}
+
+const { layers, frame, label, width, height } = Astro.props;
+const last = layers.length - 1;
+---
+
+<figure class="guide-figure guide-figure-wide stack" data-stack>
+  <div class="stack-stage" style={`--count: ${layers.length}`}>
+    <img class="stack-backdrop" src={withBase(frame)} alt="" width={width} height={height} loading="lazy" decoding="async" />
+    <div class="stack-scene" role="img" aria-label={label}>
+      <div class="stack-tilt">
+        {
+          layers.map((layer, index) => (
+            <div class:list={['stack-plane', { 'stack-plane-base': index === 0, 'stack-plane-top': index === last }]} style={`--i: ${index}`}>
+              {layer.src && <img src={withBase(layer.src)} alt="" width={width} height={height} loading="lazy" decoding="async" />}
+              {index === last && <img class="stack-frame" src={withBase(frame)} alt="" width={width} height={height} loading="lazy" decoding="async" />}
+            </div>
+          ))
+        }
+      </div>
+    </div>
+    <ol class="stack-list">
+      {
+        layers.map((layer, index) => (
+          <li style={`--i: ${index}`}>
+            <span class="stack-number" aria-hidden="true">
+              {index + 1}
+            </span>
+            <span class="stack-title">{layer.title}</span>
+            <span class="stack-text">{layer.text}</span>
+          </li>
+        ))
+      }
+    </ol>
+    <button class="stack-toggle" type="button" hidden>Pause</button>
+  </div>
+  <figcaption><slot /></figcaption>
+</figure>
+
+<script>
+  import '../scripts/layer-stack.ts';
+</script>
