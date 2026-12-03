@@ -1,0 +1,135 @@
+---
+import { withBase } from '../lib/paths';
+
+/**
+ * A piece of game art on the page's own background, drawn over like a technical sheet: numbered
+ * pins on the points that matter, guide lines and dimensions, and a short note for each pin. On a
+ * wide column the notes sit either side of the art with leader lines to their pins; on a narrow one
+ * they become a numbered list under it. Every note is real text, in order, so it reads the same
+ * without the drawing.
+ *
+ * All positions are fractions (0 to 1) of the art's own width and height.
+ */
+type Point = [number, number];
+
+interface Note {
+  title: string;
+  text: string;
+  side: 'left' | 'right';
+  /** Height of the note beside the art, as a fraction of the art's height. Defaults to its first pin's. */
+  at?: number;
+  /** Where the note's pins go. A note can also point at a mark, by giving the mark's end as its pin. */
+  points: Point[];
+  /** Leave the pin out and run the leader straight to the point, for a note that points at a mark. */
+  bare?: boolean;
+}
+
+interface Mark {
+  /** 'guide' is a dashed line; 'dimension' is a measured span with end ticks and a label. */
+  kind: 'guide' | 'dimension';
+  from: Point;
+  to: Point;
+  label?: string;
+}
+
+interface Props {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  notes: Note[];
+  marks?: Mark[];
+  /** The art's share of the column's width when the notes sit beside it. */
+  share?: number;
+  caption: string;
+}
+
+const { src, alt, width, height, notes, marks = [], share = 0.36, caption } = Astro.props;
+
+// Stage space for the leader lines: x as a share of the stage's width, y of its height (the art's).
+const left = (1 - share) / 2;
+const right = left + share;
+const gap = 0.015;
+const pct = (v: number) => `${+(v * 100).toFixed(3)}%`;
+const noteY = (note: Note) => note.at ?? note.points[0]?.[1] ?? 0.5;
+const leaders: Point[][] = notes.flatMap((note) => {
+  const at = noteY(note);
+  const edge = note.side === 'left' ? left - gap : right + gap;
+  const elbow = note.side === 'left' ? left : right;
+  return note.points.map(([x, y]): Point[] => [
+    [edge, at],
+    [elbow, at],
+    [left + x * share, y],
+  ]);
+});
+
+const ratio = `${+((width / share) / height).toFixed(4)}`;
+const isVertical = (mark: Mark) => Math.abs(mark.to[0] - mark.from[0]) < Math.abs(mark.to[1] - mark.from[1]);
+---
+
+<figure class="guide-figure guide-figure-wide cutout" style={`--share: ${share}; --stage-ratio: ${ratio}`}>
+  <div class="cutout-stage">
+    <div class="cutout-art" style={`aspect-ratio: ${width} / ${height}`}>
+      <img src={withBase(src)} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+      <svg class="cutout-marks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        {
+          marks.map((mark) => {
+            const [x1, y1] = [mark.from[0] * 100, mark.from[1] * 100];
+            const [x2, y2] = [mark.to[0] * 100, mark.to[1] * 100];
+            if (mark.kind === 'guide') return <line class="cutout-guide" x1={x1} y1={y1} x2={x2} y2={y2} />;
+            // End ticks across the span: short, and the same length on screen whichever way it runs.
+            const [tx, ty]: Point = isVertical(mark) ? [2.4, 0] : [0, 1.8];
+            return (
+              <g class="cutout-dimension">
+                <line x1={x1} y1={y1} x2={x2} y2={y2} />
+                <line x1={x1 - tx} y1={y1 - ty} x2={x1 + tx} y2={y1 + ty} />
+                <line x1={x2 - tx} y1={y2 - ty} x2={x2 + tx} y2={y2 + ty} />
+              </g>
+            );
+          })
+        }
+      </svg>
+      {
+        marks
+          .filter((mark) => mark.label)
+          .map((mark) => (
+            <span
+              class:list={['cutout-mark-label', { 'cutout-mark-label-vertical': isVertical(mark) }]}
+              style={`left: ${pct((mark.from[0] + mark.to[0]) / 2)}; top: ${pct((mark.from[1] + mark.to[1]) / 2)}`}
+              aria-hidden="true"
+            >
+              {mark.label}
+            </span>
+          ))
+      }
+      {
+        notes.flatMap((note, i) =>
+          note.bare
+            ? []
+            : note.points.map(([x, y]) => (
+                <span class="cutout-pin" style={`left: ${pct(x)}; top: ${pct(y)}`} aria-hidden="true">
+                  {i + 1}
+                </span>
+              )),
+        )
+      }
+    </div>
+    <svg class="cutout-leaders" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      {leaders.map((line) => <polyline points={line.map(([x, y]) => `${x * 100},${y * 100}`).join(' ')} />)}
+    </svg>
+    <ol class="cutout-notes">
+      {
+        notes.map((note, i) => (
+          <li class={`cutout-note cutout-note-${note.side}`} style={`--at: ${pct(noteY(note))}`}>
+            <span class="cutout-number" aria-hidden="true">
+              {i + 1}
+            </span>
+            <span class="cutout-note-title">{note.title}</span>
+            <span class="cutout-note-text">{note.text}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>

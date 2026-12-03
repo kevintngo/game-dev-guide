@@ -1,6 +1,7 @@
 ---
 import DecorationTile from '../components/decoration-tile.astro';
 import DemoStage from '../components/demo-stage.astro';
+import { guidePath, guides } from '../data/guides';
 import { topics } from '../data/topics';
 import BaseLayout from '../layouts/base-layout.astro';
 import { conceptsInTopic, getConcepts, topicPath } from '../lib/concepts';
@@ -43,6 +44,32 @@ const first = topics[0];
   </section>
 
   <hr class="dotted-rule" />
+
+  <section class="guide-rows" aria-labelledby="guides-title">
+    <h2 id="guides-title">Guides</h2>
+    <ul role="list">
+      {
+        guides.map((guide) => (
+          <li class="guide-row">
+            <div class="guide-row-visual">
+              <img src={withBase(guide.cover.src)} alt="" width={guide.cover.width} height={guide.cover.height} loading="lazy" decoding="async" />
+            </div>
+            <div class="guide-row-text">
+              <h3 class="guide-row-title">
+                <a href={guidePath(guide.id)}>{guide.title}</a>
+              </h3>
+              <p>{guide.summary}</p>
+              <ul class="model-chips" aria-label="Models used">
+                {guide.models.map((model) => (
+                  <li>{model}</li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 
   <section class="topic-rows" aria-labelledby="topics-title">
     <h2 id="topics-title">Topics</h2>

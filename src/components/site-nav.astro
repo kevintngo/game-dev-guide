@@ -1,9 +1,10 @@
 ---
+import { guidePath, guides } from '../data/guides';
 import { topics } from '../data/topics';
 import { conceptPath, getConcepts, glossaryPath, topicPath } from '../lib/concepts';
 import { withBase } from '../lib/paths';
 
-/** The main navigation: the overview, the topics and two reference pages. Nothing folds away. */
+/** The main navigation: the overview, the guides, the topics and two reference pages. Nothing folds away. */
 interface Props {
   /** Shown to assistive technology, and must be unique per page. */
   label: string;
@@ -33,6 +34,20 @@ const referenceLinks = [
     <li>
       <a class="nav-link" href={home} aria-current={isCurrent(home)}>Overview</a>
     </li>
+  </ul>
+
+  <h2 class="nav-heading">Guides</h2>
+  <ul>
+    {
+      guides.map((guide) => (
+        <li>
+          <a class="nav-link" href={guidePath(guide.id)} aria-current={isCurrent(guidePath(guide.id))}>
+            <span class="marker" style="--marker: var(--brand-red)" />
+            {guide.title}
+          </a>
+        </li>
+      ))
+    }
   </ul>
 
   <h2 class="nav-heading">Topics</h2>

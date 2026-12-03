@@ -1,0 +1,39 @@
+---
+import { withBase } from '../lib/paths';
+
+/**
+ * Characters cut out of their model sheet, standing in a row on the page's own background: one thin
+ * ground line under their feet and each name under its character. On a narrow column the names
+ * become one wrapped line under the art, in the same order.
+ *
+ * `ground` is the height of the ground line and each `x` the middle of a character, as fractions
+ * (0 to 1) of the art's height and width.
+ */
+interface Figure {
+  name: string;
+  x: number;
+}
+
+interface Props {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  ground: number;
+  figures: Figure[];
+  caption: string;
+}
+
+const { src, alt, width, height, ground, figures, caption } = Astro.props;
+const pct = (v: number) => `${+(v * 100).toFixed(3)}%`;
+---
+
+<figure class="guide-figure guide-figure-wide lineup">
+  <div class="lineup-art" style={`--ground: ${pct(ground)}`}>
+    <img src={withBase(src)} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+  </div>
+  <ul class="lineup-names" role="list" aria-label="Names, from left">
+    {figures.map((figure) => <li style={`--x: ${pct(figure.x)}`}>{figure.name}</li>)}
+  </ul>
+  <figcaption>{caption}</figcaption>
+</figure>

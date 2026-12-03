@@ -1,0 +1,40 @@
+---
+import Breadcrumbs from '../../components/breadcrumbs.astro';
+import { guidePath, guides } from '../../data/guides';
+import BaseLayout from '../../layouts/base-layout.astro';
+import { withBase } from '../../lib/paths';
+---
+
+<BaseLayout title="Guides" description="Whole games made with models on fal, told step by step: the brief, the prompts, the art and the code.">
+  <Breadcrumbs items={[{ label: 'Guides' }]} />
+
+  <header class="page-head">
+    <h1>Guides</h1>
+    <p class="lead">Whole games made with models on fal, from the first prompt to the finished game, with the art and prompts shown at every step.</p>
+  </header>
+
+  <section class="guide-rows" aria-label="All guides">
+    <ul role="list">
+      {
+        guides.map((guide) => (
+          <li class="guide-row">
+            <div class="guide-row-visual">
+              <img src={withBase(guide.cover.src)} alt="" width={guide.cover.width} height={guide.cover.height} decoding="async" />
+            </div>
+            <div class="guide-row-text">
+              <h2 class="guide-row-title">
+                <a href={guidePath(guide.id)}>{guide.title}</a>
+              </h2>
+              <p>{guide.summary}</p>
+              <ul class="model-chips" aria-label="Models used">
+                {guide.models.map((model) => (
+                  <li>{model}</li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

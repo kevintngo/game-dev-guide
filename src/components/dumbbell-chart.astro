@@ -1,0 +1,159 @@
+---
+/**
+ * A dumbbell chart: one row per item, a dot for "before" and a dot for "after" joined by a line, on
+ * one shared axis. It is drawn in HTML rather than SVG so its text stays full size on a phone. Each
+ * row answers hover and keyboard focus with its values, and the same numbers are in a table under
+ * the chart, so nothing has to be read from colour alone.
+ */
+interface Row {
+  label: string;
+  before: number;
+  after: number;
+}
+
+interface Props {
+  id: string;
+  /** What the chart shows, in a sentence, for assistive technology. */
+  description: string;
+  rows: Row[];
+  min: number;
+  max: number;
+  /** Where the axis is marked. Every other mark loses its number on narrow screens. */
+  ticks: number[];
+  /** Words under the two ends of the axis. */
+  axis: { low: string; high: string };
+  /** The name of the measure, used in the readouts. */
+  measure: string;
+  caption: string;
+  beforeLabel?: string;
+  afterLabel?: string;
+  /** Rows that moved at least this much show the change beside them. */
+  labelChange?: number;
+}
+
+const {
+  id,
+  description,
+  rows,
+  min,
+  max,
+  ticks,
+  axis,
+  measure,
+  caption,
+  beforeLabel = 'Before',
+  afterLabel = 'After',
+  labelChange = 2,
+} = Astro.props;
+
+const at = (value: number) => `${(((value - min) / (max - min)) * 100).toFixed(2)}%`;
+const sign = (value: number) => (value > 0 ? '+' : value < 0 ? '−' : '');
+const format = (value: number) => `${sign(value)}${Math.abs(value).toFixed(1)}`;
+const change = (row: Row) => format(row.after - row.before);
+const readout = (row: Row) =>
+  `${row.label}: ${measure} ${format(row.before)} ${beforeLabel.toLowerCase()}, ${format(row.after)} ${afterLabel.toLowerCase()}, a change of ${change(row)}`;
+---
+
+<figure class="guide-chart dumbbell" id={id} data-dumbbell>
+  <div class="dumbbell-legend" aria-hidden="true">
+    <span><i class="dumbbell-key dumbbell-key-before"></i>{beforeLabel}</span>
+    <span><i class="dumbbell-key dumbbell-key-after"></i>{afterLabel}</span>
+  </div>
+  <div class="dumbbell-stage">
+    <div class="dumbbell-plot">
+      <div class="dumbbell-grid" aria-hidden="true">
+        {ticks.map((tick) => <span class:list={[{ 'dumbbell-zero': tick === 0 }]} style={`--at: ${at(tick)}`} />)}
+      </div>
+      <ul class="dumbbell-rows" role="list" aria-label={description}>
+        {
+          rows.map((row) => (
+            <li>
+              <div
+                class="dumbbell-mark"
+                role="img"
+                tabindex="0"
+                aria-label={readout(row)}
+                data-readout={readout(row)}
+                style={`--before: ${at(row.before)}; --after: ${at(row.after)}; --from: ${at(Math.min(row.before, row.after))}; --to: ${at(Math.max(row.before, row.after))}`}
+              >
+                <span class="dumbbell-label">{row.label}</span>
+                <span class="dumbbell-track">
+                  <span class="dumbbell-bar" />
+                  <span class="dumbbell-dot dumbbell-before" />
+                  <span class="dumbbell-dot dumbbell-after" />
+                </span>
+                <span class="dumbbell-change">{Math.abs(row.after - row.before) >= labelChange ? change(row) : ''}</span>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="dumbbell-scale" aria-hidden="true">
+      {
+        ticks.map((tick, index) => (
+          <span class:list={[{ 'dumbbell-minor': index % 2 === 1 }]} style={`--at: ${at(tick)}`}>
+            {`${sign(tick)}${Math.abs(tick)}`}
+          </span>
+        ))
+      }
+    </div>
+    <div class="dumbbell-axis" aria-hidden="true">
+      <span>{axis.low}</span>
+      <span>{axis.high}</span>
+    </div>
+    <p class="dumbbell-readout" aria-hidden="true" hidden></p>
+  </div>
+  <figcaption>{caption}</figcaption>
+  <details>
+    <summary>Show the numbers as a table</summary>
+    <table class="data-table">
+      <caption class="visually-hidden">{description}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Land</th>
+          <th scope="col">{beforeLabel}</th>
+          <th scope="col">{afterLabel}</th>
+          <th scope="col">Change</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((row) => (
+            <tr>
+              <th scope="row">{row.label}</th>
+              <td>{format(row.before)}</td>
+              <td>{format(row.after)}</td>
+              <td>{change(row)}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </details>
+</figure>
+
+<script>
+  // Hover or focus a row and its values show under it.
+  document.querySelectorAll<HTMLElement>('[data-dumbbell]').forEach((chart) => {
+    const stage = chart.querySelector<HTMLElement>('.dumbbell-stage');
+    const readout = chart.querySelector<HTMLElement>('.dumbbell-readout');
+    if (!stage || !readout) return;
+    const show = (mark: HTMLElement) => {
+      readout.textContent = mark.dataset.readout ?? '';
+      const box = mark.getBoundingClientRect();
+      const frame = stage.getBoundingClientRect();
+      readout.style.top = `${box.bottom - frame.top + 4}px`;
+      readout.hidden = false;
+    };
+    const hide = () => {
+      readout.hidden = true;
+    };
+    chart.querySelectorAll<HTMLElement>('.dumbbell-mark').forEach((mark) => {
+      mark.addEventListener('pointerenter', () => show(mark));
+      mark.addEventListener('pointerleave', hide);
+      mark.addEventListener('focus', () => show(mark));
+      mark.addEventListener('blur', hide);
+    });
+  });
+</script>

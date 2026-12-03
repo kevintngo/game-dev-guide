@@ -1,0 +1,671 @@
+---
+import AnnotatedCutout from '../../components/annotated-cutout.astro';
+import Breadcrumbs from '../../components/breadcrumbs.astro';
+import CompareSlider from '../../components/compare-slider.astro';
+import ConceptCard from '../../components/concept-card.astro';
+import DumbbellChart from '../../components/dumbbell-chart.astro';
+import GuideFigure from '../../components/guide-figure.astro';
+import Icon from '../../components/icon.astro';
+import LayerSteps from '../../components/layer-steps.astro';
+import LineupFigure from '../../components/lineup-figure.astro';
+import PageToc from '../../components/page-toc.astro';
+import PromptBlock from '../../components/prompt-block.astro';
+import { guidePath, guides } from '../../data/guides';
+import BaseLayout from '../../layouts/base-layout.astro';
+import { conceptPath, getConcepts } from '../../lib/concepts';
+import { withBase } from '../../lib/paths';
+
+const guide = guides.find((entry) => entry.id === 'the-last-lantern');
+if (!guide) throw new Error('The Last Lantern is missing from src/data/guides.ts');
+
+const concepts = await getConcepts();
+function concept(id: string) {
+  const found = concepts.find((entry) => entry.id === id);
+  if (!found) throw new Error(`No concept called ${id}`);
+  return found;
+}
+const related = ['texture-atlases', 'fragment-shaders', 'transparency-sorting', 'screen-shake', 'fixed-timestep'].map(concept);
+
+const dir = '/guides/the-last-lantern';
+const audio = (file: string) => withBase(`${dir}/audio/${file}`);
+
+const play = 'https://kevintngo.github.io/last-lantern/';
+const source = 'https://github.com/kevintngo/last-lantern';
+
+const sections = [
+  { id: 'brief', label: 'The brief' },
+  { id: 'pipeline', label: 'The pipeline' },
+  { id: 'concept-art', label: 'Concept art' },
+  { id: 'maps', label: 'Painting the maps' },
+  { id: 'characters', label: 'Characters that move' },
+  { id: 'towers', label: 'Towers' },
+  { id: 'sound', label: 'Sound and music' },
+  { id: 'on-screen', label: 'Putting it on screen' },
+  { id: 'colour', label: 'Fixing the colour' },
+  { id: 'try-it', label: 'Try it yourself' },
+  { id: 'concepts', label: 'Concepts in this guide' },
+];
+
+// Passages from the brief, word for word. The full brief is PROMPT.md in the game's repository.
+const brief = {
+  opening:
+    'Create a complete 3D isometric tower defense game: on a dark mountain pass at night, a handful of firelit towers defend the great beacon of a ruined keep against endless columns of monsters marching up a winding road.',
+  look: 'The look is a 90s hand-drawn animated feature: painted backgrounds, with the towers, characters and monsters drawn and coloured like hand-inked animation cels, then a full-screen post-process that adds a 90s cartoon filter, like an animated film from that decade, keeping the colour: cold desaturated blue-greys for the stone and earth in shadow, warm amber and orange for everything the fires light.',
+};
+
+// Passages from the prompts the pipeline sent to fal, shortened where marked.
+const prompts = {
+  legend:
+    'The FIRST image is the LAYOUT SKETCH in flat colours. Follow it exactly: keep its framing, and keep every stretch, bend and junction of the road and every build pad in the same place and at the same size as in the sketch. The SECOND image shows the art style, palette and mood to match (ignore its layout, and do not copy its characters, towers or interface). Legend for the sketch: the wide band is the ROAD, which keeps the same visual width all along; the grey discs are round stone BUILD PADS … each black ellipse is a place where the road ENTERS the picture; the yellow box is the gate or building where the road ENDS; the orange blob marks where the GREAT BRASS LANTERN stands … blue is water; the flat background colour is free ground for scenery.',
+  walk: 'Using the character STRAWJACK, the lanky little scarecrow come to life … from the reference model sheet, draw a hand-drawn cel animation: 8 frames. Strict SIDE view facing right: a looping walk cycle on the spot (treadmill walk, the character stays centred), a loose floppy shambling walk, arms flopping, wisps of straw trailing, the rake resting on his shoulder. A full cycle of 8 different poses: frames 1 to 4 the right foot steps forward (contact, down, passing, up), frames 5 to 8 the left foot steps forward (contact, down, passing, up); arms swing opposite to the legs. Exactly the same character on every frame: same design, proportions, colours, costume and size, and the same scale across all frames. … Only this one character: no ground, no cast shadow, no other characters, no text. Transparent background.',
+  tower:
+    'Using the tower design sheet as the design reference, draw one single building: the tier I ARCHER ROOST: a simple open wooden watch platform on four stout timber legs with cross braces and a ladder, a plank railing around the small top deck, a small iron brazier basket full of dark unlit coals on one corner post … The top deck is empty. … Three-quarter top-down view, the camera looking down from about 30 degrees above the horizon exactly like the reference sheet, so round footprints read as wide ellipses. … Only this one object: no ground, no grass, no stone base ring under it, no cast shadow on the ground, no people, no text, no labels. Transparent background.',
+};
+
+// One real job from the character batch, with the prompt cut short.
+const job = `{
+  "name": "strawjack_walk_side",
+  "endpoint": "openai/gpt-image-2.6/sunburst/edit",
+  "out": "art-src/chars/strawjack_walk_side.gif",
+  "input": {
+    "prompt": "Using the character STRAWJACK, … draw a hand-drawn cel animation: 8 frames. …",
+    "image_urls": ["@art-src/casts/marigold_sheet.png"],
+    "image_size": { "width": 832, "height": 832 },
+    "background": "transparent",
+    "output_format": "gif",
+    "frame_count": 8,
+    "frame_duration_ms": 90,
+    "quality": "medium"
+  }
+}`;
+
+const sounds = [
+  {
+    name: 'Emberfall theme',
+    meta: 'Music · 90 seconds',
+    file: 'music-emberfall.mp3',
+    prompt:
+      'Adventurous orchestral underscore in the style of a 1990s hand-drawn animated fantasy film: night on a mountain pass, steady marching pizzicato strings and snare, mischievous bassoon and clarinet for sneaking goblins, noble french horn theme for the defenders, medium tempo, loopable, instrumental',
+  },
+  {
+    name: 'Cannon',
+    meta: 'Sound effect · 1.4 seconds',
+    file: 'sfx-cannon.mp3',
+    prompt: 'old bronze cannon firing, deep punchy boom with a short smoky tail, cartoon film sound effect',
+  },
+  {
+    name: 'Ice wall',
+    meta: 'Sound effect · 1.5 seconds',
+    file: 'sfx-ice-wall.mp3',
+    prompt: 'ice freezing fast and cracking upward into a wall, crisp crystalline crackle with a frosty glassy chime at the end',
+  },
+  {
+    name: 'Brazier fire',
+    meta: 'Ambience loop · 12 seconds',
+    file: 'loop-fire.mp3',
+    prompt: 'iron brazier fire crackling steadily, warm close fire pops and flutter, no music',
+  },
+];
+
+const layers = [
+  {
+    src: `${dir}/layers-1-painting.webp`,
+    title: 'The painting',
+    text: 'The painted map after its colour grade. No light, shadow or figures yet.',
+    alt: 'A painted cobbled road at night winding past empty round stone pads, lit only by cool moonlight.',
+  },
+  {
+    src: `${dir}/layers-2-shadows.webp`,
+    title: 'Cast shadows',
+    text: 'Every tower and foe draws a soft shadow into a half-size layer, stretched away from the nearest fire.',
+    alt: 'The same road with soft dark shadows of unseen towers and figures lying across the cobbles.',
+  },
+  {
+    src: `${dir}/layers-3-firelight.webp`,
+    title: 'Firelight',
+    text: 'Up to 28 lights warm the painting around every fire, in a quarter-size layer. Shadows keep most of it out.',
+    alt: 'The same road with warm pools of firelight on the cobbles, the shadows still in place.',
+  },
+  {
+    src: `${dir}/layers-4-cast.webp`,
+    title: 'The cast',
+    text: 'Towers, foes and effects from the sprite sheets, drawn back to front, each with a rim of firelight and an ink line round its edge.',
+    alt: 'The road now full: a storm spire with a blue crystal, an archer tower with a fire on top, a cannon tower, a guard post with soldiers, goblins and an armoured brute, and a cartoon explosion on the road.',
+  },
+  {
+    src: `${dir}/layers-5-film.webp`,
+    title: 'The film pass',
+    text: 'A last pass adds softness, a glow round bright lights, a film tone curve, grain and a vignette.',
+    alt: 'The finished frame, slightly softer and warmer, with darker corners and fine grain.',
+  },
+];
+
+// Mean b* of one frame from each land, measured before and after the grade, yellowest first.
+const yellowness = [
+  { label: 'Marigold', before: 41.4, after: 32.8 },
+  { label: 'Dunehold', before: 36.7, after: 25.9 },
+  { label: 'Saltwind', before: 19.5, after: 11.7 },
+  { label: 'Mosswater', before: 7.9, after: 5.0 },
+  { label: 'Kilnrock', before: 4.3, after: 3.4 },
+  { label: 'Frostspire', before: -14.9, after: -15.5 },
+  { label: 'Starfall', before: -16.6, after: -17.2 },
+  { label: 'Emberfall', before: -17.7, after: -18.4 },
+];
+
+const tryIt = [
+  {
+    subject: 'a consistent art style',
+    text: "Before making any game art, use fal to paint three concept images: a keyframe of the game in play, a line-up of the characters drawn to scale, and a sheet of the buildings. Pass them as reference images to the image model's edit endpoint in every later request, so every asset shares one style.",
+  },
+  {
+    subject: 'painted level maps',
+    text: "Plan each level's road and build spots in code and draw them as a flat-colour sketch. Have the image model's edit endpoint paint a finished background over the sketch, then find the painted road and build spots with a segmentation model such as SAM 3 and snap the game's paths to them.",
+  },
+  {
+    subject: 'drawn character animation',
+    text: "Make each character animation as one image-model request that returns an 8-frame GIF on a transparent background. Always pass the character's model sheet as the reference and describe the pose of every frame. Then trim, scale, anchor at the feet and pack the frames into sprite sheets with a script.",
+  },
+  {
+    subject: 'a colour cast',
+    text: "Measure the average colour of each level's art in the Lab colour space. If it leans yellow or blue, correct it with a per-level white balance and saturation in the shader that draws it, rather than generating the art again.",
+  },
+];
+---
+
+<BaseLayout title={guide.title} description={guide.summary}>
+  <Breadcrumbs items={[{ label: 'Guides', href: guidePath() }, { label: guide.title }]} />
+
+  <header class="guide-head">
+    <h1>How we made <span class="mark">The Last Lantern</span></h1>
+    <p class="lead">
+      A hand-drawn tower defense game. Models on fal made the art, sound and music; an AI coding agent wrote the code.
+      Here's how, step by step.
+    </p>
+    <ul class="model-chips" aria-label="Models used">
+      {guide.models.map((model) => <li>{model}</li>)}
+    </ul>
+    <div class="actions">
+      <a class="button" href={play}><Icon name="play" /> Play the game</a>
+      <a class="button button-quiet" href={source}>Read the code <Icon name="arrow-right" /></a>
+    </div>
+  </header>
+
+  <GuideFigure
+    size="wide"
+    eager
+    images={[{ ...guide.cover }]}
+    caption="Emberfall Pass. The ground is one painting from GPT Image 2.6; the game draws the towers, foes, light and shadows on top."
+  />
+
+  <div class="guide-layout">
+    <div class="guide-aside">
+      <PageToc items={sections} />
+    </div>
+
+    <div class="guide-body">
+      <section class="guide-section" id="brief" aria-labelledby="brief-title">
+        <div class="guide-section-head">
+          <p class="guide-step">Step 1</p>
+          <h2 id="brief-title">The brief</h2>
+        </div>
+        <div class="prose">
+          <p>
+            Everything started from one prompt to an AI coding agent. Write it like a director: what the player should see,
+            hear and feel. Leave the code to the agent.
+          </p>
+        </div>
+        <PromptBlock label="From the brief" subject="the brief's opening line" text={brief.opening} />
+        <PromptBlock label="From the brief" subject="the brief's art direction" text={brief.look} />
+      </section>
+
+      <section class="guide-section" id="pipeline" aria-labelledby="pipeline-title">
+        <div class="guide-section-head">
+          <p class="guide-step">Step 2</p>
+          <h2 id="pipeline-title">The pipeline</h2>
+        </div>
+        <div class="prose">
+          <p>Four models on fal made every asset. Scripts written by the agent send the requests and turn the results into game data.</p>
+        </div>
+        <ol class="pipeline" role="list">
+          <li>
+            <h3>Concept art</h3>
+            <p>Paintings that settle the look: a keyframe, the cast and the towers.</p>
+            <ul class="model-chips" aria-label="Made with"><li>GPT Image 2.6</li></ul>
+          </li>
+          <li>
+            <h3>Maps</h3>
+            <p>A sketch of each road is painted over, then traced back into game data.</p>
+            <ul class="model-chips" aria-label="Made with"><li>GPT Image 2.6</li><li>SAM 3</li></ul>
+          </li>
+          <li>
+            <h3>Characters</h3>
+            <p>A model sheet for each cast, then one 8-frame GIF for each animation.</p>
+            <ul class="model-chips" aria-label="Made with"><li>GPT Image 2.6</li></ul>
+          </li>
+          <li>
+            <h3>Towers</h3>
+            <p>Every tower level drawn against one design sheet.</p>
+            <ul class="model-chips" aria-label="Made with"><li>GPT Image 2.6</li></ul>
+          </li>
+          <li>
+            <h3>Sound and music</h3>
+            <p>Effects, ambience loops and a theme for every land.</p>
+            <ul class="model-chips" aria-label="Made with"><li>ElevenLabs Sound Effects</li><li>ElevenLabs Music</li></ul>
+          </li>
+          <li>
+            <h3>Pipeline scripts</h3>
+            <p>Send the jobs, then trim and pack frames, trace roads and level the audio.</p>
+            <ul class="model-chips" aria-label="Made with"><li class="chip-code">Python</li></ul>
+          </li>
+          <li>
+            <h3>The game</h3>
+            <p>Lights, shadows, grades and draws it all, every frame.</p>
+            <ul class="model-chips" aria-label="Made with"><li class="chip-code">TypeScript · three.js</li></ul>
+          </li>
+        </ol>
+
+        <h3>How the agent calls fal</h3>
+        <div class="prose">
+          <p>
+            Each batch of work is a JSON file, one job per image, sound or song. A small runner uploads the reference files,
+            sends the jobs four at a time, saves the results and retries any that fail.
+          </p>
+        </div>
+        <figure class="guide-figure guide-figure-text">
+          <pre class="guide-code" role="region" tabindex="0" aria-label="An example job"><code set:text={job} /></pre>
+          <figcaption>A job from the character batch, its prompt cut short. The @ marks a local file the runner uploads first.</figcaption>
+        </figure>
+      </section>
+
+      <section class="guide-section" id="concept-art" aria-labelledby="concept-art-title">
+        <div class="guide-section-head">
+          <p class="guide-step">Step 3</p>
+          <h2 id="concept-art-title">Concept art</h2>
+          <ul class="model-chips" aria-label="Made with"><li>GPT Image 2.6</li></ul>
+        </div>
+        <div class="prose">
+          <p>
+            Before making any game art, the agent made seven concept paintings with GPT Image 2.6's text-to-image endpoint,
+            at high quality.
+          </p>
+        </div>
+        <GuideFigure
+          size="wide"
+          images={[
+            {
+              src: `${dir}/concept-keyframe.webp`,
+              width: 1600,
+              height: 900,
+              alt: 'A concept painting of the game in play: a moonlit mountain pass where goblins with bell hats and torches march from a cave, over a bridge, past an archer tower, a cannon tower, a storm spire and a guard post, towards a keep with a great lantern; a mock interface shows lives, gold and wave 3 of 12.',
+            },
+          ]}
+          caption="The concept keyframe. It set the palette and mood for everything after it."
+        />
+        <div class="prose">
+          <p>
+            Almost every later request passes a concept painting, or a model sheet made from one, to the edit endpoint as a
+            reference image. That's what keeps thousands of frames in one style.
+          </p>
+        </div>
+      </section>
+
+      <section class="guide-section" id="maps" aria-labelledby="maps-title">
+        <div class="guide-section-head">
+          <p class="guide-step">Step 4</p>
+          <h2 id="maps-title">Painting the maps</h2>
+          <ul class="model-chips" aria-label="Made with"><li>GPT Image 2.6</li><li>SAM 3</li></ul>
+        </div>
+        <div class="prose">
+          <p>
+            Each land is one painting that the game uses as its ground. Foes must walk on the painted road and towers stand on
+            the painted pads, so the layout comes first.
+          </p>
+        </div>
+        <ol class="guide-steps" role="list">
+          <li><strong>Plan it in code.</strong><span>A script holds each land's road, pads, cave, gate and lantern, and draws them as a flat-colour sketch.</span></li>
+          <li><strong>Paint over it.</strong><span>The sketch goes to GPT Image 2.6's edit endpoint, with a concept painting for style.</span></li>
+          <li><strong>Trace it back.</strong><span>SAM 3 finds the painted road and pads, and a script snaps the layout onto them.</span></li>
+        </ol>
+        <CompareSlider
+          subject="the Emberfall sketch and painting"
+          beforeLabel="Sketch"
+          afterLabel="Painting"
+          width={1600}
+          height={800}
+          before={{
+            src: `${dir}/map-blockout.webp`,
+            alt: 'The layout sketch in flat colours: a tan road winds from a black cave mark at the top left to a yellow gate box at the right, with grey pad discs beside it, an orange lantern blob above the gate and a blue stream down the left side.',
+          }}
+          after={{
+            src: `${dir}/map-painted.webp`,
+            alt: 'The painting: a moonlit mountain pass with a cobbled road winding from a cave past round stone pads to a ruined keep with a glowing lantern, and a stream with waterfalls and a stone bridge on the left.',
+          }}
+          caption="The final layout as a sketch, and the painting. Drag the line: road, pads, stream, gate and lantern line up."
+        />
+        <PromptBlock label="From the map prompt, shortened" subject="the map prompt's legend" text={prompts.legend} />
+        <GuideFigure
+          size="wide"
+          images={[
+            {
+              src: `${dir}/map-layout.webp`,
+              width: 1600,
+              height: 800,
+              alt: 'The painted Emberfall map, darkened, with its layout drawn on top: a pale blue band with dashed arrows along the road, yellow rings around the stone pads, green squares at the cave and the gate, a white ring at the lantern, and three red dots with large red rings.',
+            },
+          ]}
+          caption="The traced layout over the painting: the road foes follow (blue), build pads (yellow), cave and gate (green), lantern (white) and the reach of the braziers' light (red)."
+        />
+      </section>
+
+      <section class="guide-section" id="characters" aria-labelledby="characters-title">
+        <div class="guide-section-head">
+          <p class="guide-step">Step 5</p>
+          <h2 id="characters-title">Characters that move</h2>
+          <ul class="model-chips" aria-label="Made with"><li>GPT Image 2.6</li></ul>
+        </div>
+        <div class="prose">
+          <p>
+            Every character is drawn animation. Each cast starts as a model sheet, and each animation is one request that
+            returns an 8-frame GIF.
+          </p>
+        </div>
+        <LineupFigure
+          src={`${dir}/cast-lineup.webp`}
+          width={1600}
+          height={637}
+          ground={0.9929}
+          alt="Five cartoon foes in a row on one ground line, drawn to scale with each other: a lanky scarecrow with a rake, a small spiky thistle ball, a vine brute in pumpkin armour with a gourd club, a rook carrying a watering can, and a huge haystack giant in a top hat holding a flail."
+          figures={[
+            { name: 'Strawjack', x: 0.0753 },
+            { name: 'Thistlekin', x: 0.2178 },
+            { name: 'Gourdbrute', x: 0.3861 },
+            { name: 'Rookwing', x: 0.5813 },
+            { name: 'Baron Barleymow', x: 0.8168 },
+          ]}
+          caption="The five foes of Marigold Vale's model sheet, shown here without its paper. Every animation of these five is drawn against the sheet."
+        />
+        <AnnotatedCutout
+          src={`${dir}/cutout-strawjack.webp`}
+          width={640}
+          height={754}
+          share={0.38}
+          alt="Strawjack, a lanky scarecrow in a patched blue coat and a floppy straw hat, mid-stride with a rake over his shoulder, on no background."
+          marks={[
+            { kind: 'guide', from: [0.1, 0.9637], to: [0.98, 0.9637] },
+            { kind: 'guide', from: [0.5585, 0.3], to: [0.5585, 0.9637] },
+            { kind: 'dimension', from: [0.07, 0.0307], to: [0.07, 0.9637], label: '1.45 m' },
+          ]}
+          notes={[
+            {
+              title: 'Same character every frame',
+              text: 'The model sheet goes in with every request.',
+              side: 'right',
+              at: 0.2,
+              points: [[0.73, 0.3]],
+            },
+            {
+              title: 'Nothing to cut out',
+              text: 'The request asks for a transparent background.',
+              side: 'left',
+              at: 0.22,
+              points: [[0.19, 0.35]],
+            },
+            {
+              title: 'Pinned at the feet',
+              text: 'Every frame shares one ground line and body centre, so the walk stays steady.',
+              side: 'right',
+              at: 0.78,
+              points: [[0.5585, 0.9637]],
+            },
+            {
+              title: 'Scaled to size',
+              text: "128 pixels per metre, from the height in the game's data.",
+              side: 'left',
+              at: 0.72,
+              points: [[0.07, 0.72]],
+              bare: true,
+            },
+          ]}
+          caption="One frame of Strawjack's walk as the model drew it, with what the packing script measures."
+        />
+        <PromptBlock label="From a walk-cycle prompt, shortened" subject="the walk-cycle prompt" text={prompts.walk} />
+        <GuideFigure
+          size="wide"
+          images={[
+            {
+              src: `${dir}/walk-cycle.webp`,
+              width: 1328,
+              height: 207,
+              alt: 'Eight frames of a cartoon scarecrow walking to the right with a rake on his shoulder, legs and arms swinging through one full step.',
+            },
+          ]}
+          caption="All eight frames, trimmed and lined up on the feet: the right foot steps forward in frames 1 to 4, the left in 5 to 8."
+        />
+        <div class="prose">
+          <p>
+            A packing script trims every frame, scales it, anchors it at the feet and packs each character's animations
+            into a <a href={conceptPath('texture-atlases')}>sprite sheet</a>, so a whole battle draws from a handful of
+            textures.
+          </p>
+        </div>
+        <GuideFigure
+          size="wide"
+          images={[
+            {
+              src: `${dir}/atlas.webp`,
+              width: 1600,
+              height: 742,
+              alt: 'A sheet of about sixty scarecrow drawings packed in rows on a checkerboard, each in a coloured box with a dot at its feet.',
+            },
+          ]}
+          caption="Strawjack's sprite sheet. Each box is one frame, coloured by animation, and each dot is its anchor at the feet."
+        />
+      </section>
+
+      <section class="guide-section" id="towers" aria-labelledby="towers-title">
+        <div class="guide-section-head">
+          <p class="guide-step">Step 6</p>
+          <h2 id="towers-title">Towers</h2>
+          <ul class="model-chips" aria-label="Made with"><li>GPT Image 2.6</li></ul>
+        </div>
+        <div class="prose">
+          <p>
+            Each of the eleven towers has three levels, and each level is its own drawing, made against the tower design sheet
+            from the concept art.
+          </p>
+        </div>
+        <GuideFigure
+          size="wide"
+          images={[
+            {
+              src: `${dir}/tower-levels.webp`,
+              width: 1600,
+              height: 470,
+              alt: 'A wooden scaffold, then three archer towers: an open timber platform, a taller roofed watchtower, and a round stone keep tower with banners and a brazier.',
+            },
+          ]}
+          caption="The build scaffold, then the Archer Roost at levels 1, 2 and 3."
+        />
+        <AnnotatedCutout
+          src={`${dir}/cutout-archer.webp`}
+          width={760}
+          height={1058}
+          share={0.38}
+          alt="The Archer Roost at level 3: a round stone tower with a timber parapet, a small roofed lookout, red banners with lanterns on them, and an iron brazier of unlit coals on the empty deck, on no background."
+          marks={[{ kind: 'dimension', from: [0.0331, 0.962], to: [0.9648, 0.962], label: 'Foot' }]}
+          notes={[
+            {
+              title: 'Camera',
+              text: 'Seen from about 30° above, like the maps, so round shapes become wide ellipses.',
+              side: 'left',
+              at: 0.17,
+              points: [[0.3, 0.36]],
+            },
+            {
+              title: 'Brazier',
+              text: 'Drawn unlit. The game puts an animated flame on this marked point, and its light on the map.',
+              side: 'right',
+              at: 0.27,
+              points: [[0.6835, 0.2737]],
+            },
+            {
+              title: 'Archers',
+              text: 'The deck is drawn empty. The game stands two archers on these marked spots.',
+              side: 'left',
+              at: 0.56,
+              points: [
+                [0.3499, 0.4591],
+                [0.6253, 0.4686],
+              ],
+            },
+            {
+              title: 'Foot',
+              text: 'Scaled so its foot fits a build pad, then stood on the middle of it.',
+              side: 'right',
+              at: 0.78,
+              points: [[0.499, 0.7844]],
+            },
+          ]}
+          caption="The Archer Roost at level 3, with the points marked on it for the game."
+        />
+        <PromptBlock label="From a tower prompt, shortened" subject="the tower prompt" text={prompts.tower} />
+        <GuideFigure
+          size="wide"
+          images={[
+            {
+              src: `${dir}/unique-towers.webp`,
+              width: 1600,
+              height: 266,
+              alt: 'Seven cartoon towers in a row, each a different design: a beehive, a heron roost, a hearth, a harpoon gun, a sun mirror, a water tower and a brass orrery.',
+            },
+          ]}
+          caption="The seven later towers at level 3: Beehive, Heron Roost, Hearth, Harpoon Gun, Sun Mirror, Quench Tower and Orrery."
+        />
+      </section>
+
+      <section class="guide-section" id="sound" aria-labelledby="sound-title">
+        <div class="guide-section-head">
+          <p class="guide-step">Step 7</p>
+          <h2 id="sound-title">Sound and music</h2>
+          <ul class="model-chips" aria-label="Made with"><li>ElevenLabs Sound Effects</li><li>ElevenLabs Music</li></ul>
+        </div>
+        <div class="prose">
+          <p>Every sound came from ElevenLabs on fal, each from a short description: 46 effects, 9 ambience loops and 10 music tracks.</p>
+        </div>
+        <figure class="guide-audio">
+          <ul role="list">
+            {
+              sounds.map((sound) => (
+                <li>
+                  <div class="audio-text">
+                    <p class="audio-name">{sound.name}</p>
+                    <p class="audio-meta">{sound.meta}</p>
+                    <p class="audio-prompt">“{sound.prompt}”</p>
+                  </div>
+                  <audio controls preload="none" src={audio(sound.file)} aria-label={`${sound.name}, ${sound.meta.toLowerCase()}`}>
+                    <a href={audio(sound.file)}>Download {sound.name}</a>
+                  </audio>
+                </li>
+              ))
+            }
+          </ul>
+          <figcaption>Each sound with the prompt that made it.</figcaption>
+        </figure>
+        <div class="prose">
+          <p>
+            A script trims and levels every file, then sets its volume from how loud it measures. The agent can't listen, so to
+            check a take it asks Gemini, through fal's OpenRouter endpoint, to describe what it hears.
+          </p>
+        </div>
+      </section>
+
+      <section class="guide-section" id="on-screen" aria-labelledby="on-screen-title">
+        <div class="guide-section-head">
+          <p class="guide-step">Step 8</p>
+          <h2 id="on-screen-title">Putting it on screen</h2>
+          <ul class="model-chips" aria-label="Made with"><li class="chip-code">TypeScript · three.js</li></ul>
+        </div>
+        <div class="prose">
+          <p>
+            The game is 2D: a painting with drawings on top. Shaders rebuild the light every frame. Choose a layer to build up
+            one frame.
+          </p>
+        </div>
+        <LayerSteps name="emberfall-layers" legend="Show the frame up to" layers={layers} width={1400} height={788} />
+        <div class="prose">
+          <p>
+            Each layer is a <a href={conceptPath('fragment-shaders')}>fragment shader</a>. Sprites are drawn back to front, so
+            near ones cover far ones (<a href={conceptPath('transparency-sorting')}>transparency sorting</a>). The game updates
+            on a <a href={conceptPath('fixed-timestep')}>fixed timestep</a> of 1/60 second, apart from drawing, and
+            its <a href={conceptPath('screen-shake')}>screen shake</a> grows with the square of a hit's strength, so only
+            big hits move the view.
+          </p>
+        </div>
+      </section>
+
+      <section class="guide-section" id="colour" aria-labelledby="colour-title">
+        <div class="guide-section-head">
+          <p class="guide-step">Step 9</p>
+          <h2 id="colour-title">Fixing the colour</h2>
+        </div>
+        <div class="prose">
+          <p>
+            Players spotted a yellow cast in the paintings. The agent measured it with b*, the yellow–blue axis of the Lab
+            colour space, then corrected each land in the shader that draws its map, rather than painting the maps again.
+          </p>
+        </div>
+        <DumbbellChart
+          id="yellowness"
+          description="Average yellowness, as mean b*, of a frame from each land before and after the colour grade"
+          rows={yellowness}
+          min={-20}
+          max={50}
+          ticks={[-20, -10, 0, 10, 20, 30, 40, 50]}
+          axis={{ low: '← bluer', high: 'yellower →' }}
+          measure="mean b*"
+          beforeLabel="Before the grade"
+          afterLabel="After the grade"
+          caption="Mean b* of a frame from each land, before and after the grade. The warm lands lose the most yellow; the night lands barely move."
+        />
+        <CompareSlider
+          subject="the grade on Marigold Vale"
+          width={1400}
+          height={735}
+          before={{
+            src: `${dir}/grade-marigold-before.webp`,
+            alt: 'Marigold Vale before the grade: an autumn valley at dusk under a strong yellow-orange cast.',
+          }}
+          after={{
+            src: `${dir}/grade-marigold-after.webp`,
+            alt: 'Marigold Vale after the grade: the same valley with cleaner greens, reds and creams and much less yellow.',
+          }}
+          caption="Marigold Vale before and after the grade. The autumn colours stay; the yellow film goes."
+        />
+      </section>
+
+      <section class="guide-section" id="try-it" aria-labelledby="try-it-title">
+        <div class="guide-section-head">
+          <h2 id="try-it-title">Try it yourself</h2>
+        </div>
+        <div class="prose">
+          <p>Give these to your own coding agent. Each works on its own.</p>
+        </div>
+        <div class="prompt-stack">
+          {tryIt.map((line) => <PromptBlock subject={line.subject} text={line.text} />)}
+        </div>
+      </section>
+
+      <section class="guide-section" id="concepts" aria-labelledby="concepts-title">
+        <div class="guide-section-head">
+          <h2 id="concepts-title">Concepts in this guide</h2>
+        </div>
+        <div class="prose">
+          <p>Each has its own page in the field guide, with a live demo and a line for your prompt.</p>
+        </div>
+        <div class="concept-list">
+          {related.map((entry) => <ConceptCard concept={entry} heading="h3" />)}
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

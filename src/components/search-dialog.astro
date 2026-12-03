@@ -1,13 +1,21 @@
 ---
 import Icon from './icon.astro';
 import { glossary } from '../data/glossary';
+import { guidePath, guides } from '../data/guides';
 import { getTopic, topics } from '../data/topics';
 import { conceptPath, getConcepts, glossaryPath, topicPath } from '../lib/concepts';
 
-/** A small search over concepts, topics and glossary terms. The index ships inline. */
+/** A small search over guides, concepts, topics and glossary terms. The index ships inline. */
 const concepts = await getConcepts();
 
 const index = [
+  ...guides.map((guide) => ({
+    title: guide.title,
+    detail: guide.summary,
+    kind: 'Guide',
+    href: guidePath(guide.id),
+    words: `${guide.title} ${guide.summary} ${guide.models.join(' ')} ${guide.keywords}`,
+  })),
   ...concepts.map((concept) => ({
     title: concept.data.title,
     detail: concept.data.summary,

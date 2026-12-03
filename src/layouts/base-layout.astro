@@ -7,6 +7,7 @@ import '../styles/base.css';
 import '../styles/layout.css';
 import '../styles/components.css';
 import '../styles/demo-stage.css';
+import '../styles/guide.css';
 
 import geistMono from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
 import interTight from '@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url';
@@ -106,6 +107,7 @@ const pageTitle = title ? `${title} · ${site.name}` : site.name;
           <div class="site-footer-inner">
             <p>A visual guide for people who build games with AI.</p>
             <ul>
+              <li><a href={withBase('/guides/')}>Guides</a></li>
               <li><a href={withBase('/concepts/')}>All concepts</a></li>
               <li><a href={withBase('/glossary/')}>Glossary</a></li>
               <li><a href={withBase('/accessibility/')}>Accessibility</a></li>

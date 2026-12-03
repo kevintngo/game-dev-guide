@@ -1,0 +1,54 @@
+---
+import { withBase } from '../lib/paths';
+
+/**
+ * A picture, or a row of pictures, with a caption in italics underneath. Every picture has its own
+ * alt text, which says what is in it; the caption says what to notice. A caption can be a plain
+ * string, or markup passed in the default slot when it needs a link. There is no panel behind the
+ * pictures, so art on a transparent background sits on the page itself.
+ */
+export interface Picture {
+  /** Path under public/, written from the root: /guides/<guide>/<file>.webp */
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  /** A short tag set over the corner of the picture, such as "Before" or "1". */
+  label?: string;
+}
+
+interface Props {
+  images: Picture[];
+  caption?: string;
+  /** 'text' keeps to the reading column and 'wide' takes the full width of the guide; 'medium' and 'narrow' suit square and tall pictures. */
+  size?: 'narrow' | 'medium' | 'text' | 'wide';
+  /** Pictures side by side. Defaults to one row of all of them; narrow screens stack them. */
+  columns?: number;
+  /** Load at once. Only for the first picture on a page. */
+  eager?: boolean;
+}
+
+const { images, caption, size = 'text', columns = images.length, eager = false } = Astro.props;
+---
+
+<figure class:list={['guide-figure', `guide-figure-${size}`]} style={`--columns: ${columns}`}>
+  <div class="guide-figure-images">
+    {
+      images.map((image) => (
+        <div class="guide-figure-cell">
+          <img
+            src={withBase(image.src)}
+            alt={image.alt}
+            width={image.width}
+            height={image.height}
+            loading={eager ? 'eager' : 'lazy'}
+            fetchpriority={eager ? 'high' : undefined}
+            decoding="async"
+          />
+          {image.label && <span class="guide-figure-label">{image.label}</span>}
+        </div>
+      ))
+    }
+  </div>
+  <figcaption><slot>{caption}</slot></figcaption>
+</figure>

@@ -1,0 +1,57 @@
+---
+import { withBase } from '../lib/paths';
+
+/**
+ * Two pictures of the same frame, one over the other, and a slider that moves the line between
+ * them. The slider is a native range input, so it works with a keyboard, and the page shows the
+ * two halves side by side at the start, before any script runs.
+ */
+interface Side {
+  src: string;
+  alt: string;
+}
+
+interface Props {
+  before: Side;
+  after: Side;
+  width: number;
+  height: number;
+  /** Names the comparison for the slider, such as "the grade on Marigold Vale". */
+  subject: string;
+  caption?: string;
+  beforeLabel?: string;
+  afterLabel?: string;
+}
+
+const { before, after, width, height, subject, caption, beforeLabel = 'Before', afterLabel = 'After' } = Astro.props;
+const id = `compare-${subject.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+---
+
+<figure class="guide-figure guide-figure-text compare" data-compare>
+  <div class="compare-stage" style="--position: 50%">
+    <img src={withBase(after.src)} alt={after.alt} width={width} height={height} loading="lazy" decoding="async" />
+    <img class="compare-before" src={withBase(before.src)} alt={before.alt} width={width} height={height} loading="lazy" decoding="async" />
+    <span class="compare-line" aria-hidden="true"></span>
+    <span class="guide-figure-label compare-tag-before" aria-hidden="true">{beforeLabel}</span>
+    <span class="guide-figure-label compare-tag-after" aria-hidden="true">{afterLabel}</span>
+  </div>
+  <div class="compare-control">
+    <label for={id}>{beforeLabel}</label>
+    <input
+      id={id}
+      type="range"
+      min="0"
+      max="100"
+      step="1"
+      value="50"
+      aria-label={`Move the line between ${beforeLabel.toLowerCase()} and ${afterLabel.toLowerCase()}, ${subject}`}
+      aria-valuetext={`Half ${beforeLabel.toLowerCase()}, half ${afterLabel.toLowerCase()}`}
+    />
+    <span aria-hidden="true">{afterLabel}</span>
+  </div>
+  <figcaption><slot>{caption}</slot></figcaption>
+</figure>
+
+<script>
+  import '../scripts/compare-slider.ts';
+</script>

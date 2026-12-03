@@ -1,0 +1,1210 @@
+/*
+ * Guides: long pages that walk through one game, step by step. A reading column with pictures that
+ * may run wider than the text, a list of sections that follows the reader on wide screens, and art
+ * set straight on the page's own background wherever it has no background of its own.
+ *
+ * Type follows fal's own pages: the sans everywhere, and the mono only for code.
+ */
+
+/* Overview and guides page: one row per guide, the whole row a link. */
+.guide-rows {
+  padding-block: var(--space-8) 0;
+}
+
+.guide-rows > h2 {
+  margin-bottom: var(--space-6);
+}
+
+.guide-rows > ul {
+  display: grid;
+  border-top: 1px solid var(--color-line);
+}
+
+.guide-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+  gap: var(--space-7);
+  align-items: center;
+  padding-block: var(--space-6);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.guide-row-visual {
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+}
+
+.guide-row-visual img {
+  width: 100%;
+  height: auto;
+}
+
+.guide-row-text {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.guide-row-title {
+  font-size: var(--text-2xl);
+  letter-spacing: -0.025em;
+}
+
+.guide-row-title a {
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.guide-row-title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.guide-row-title a:focus-visible {
+  outline: none;
+}
+
+.guide-row-title a:focus-visible::after {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.guide-row:hover .guide-row-title a {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.14em;
+}
+
+.guide-row p {
+  max-width: var(--measure);
+  color: var(--color-ink-soft);
+}
+
+@media (max-width: 52rem) {
+  .guide-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+}
+
+/* What made something: a fal model has a red marker; code has a dashed edge and none. */
+.model-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.model-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius);
+  color: var(--color-ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.model-chips li::before {
+  content: '';
+  width: 0.4375rem;
+  height: 0.4375rem;
+  background: var(--brand-red);
+}
+
+.model-chips .chip-code {
+  border-style: dashed;
+}
+
+.model-chips .chip-code::before {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------------------------------- the page */
+
+.guide-head {
+  display: grid;
+  gap: var(--space-5);
+  justify-items: start;
+  max-width: 56rem;
+  margin-bottom: var(--space-7);
+}
+
+.guide-head h1 {
+  font-size: var(--text-hero);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+.guide-head .lead {
+  max-width: 34em;
+  color: var(--color-ink-soft);
+  font-family: var(--font-body);
+  font-size: var(--text-lg);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+/* Text column plus a list of sections that follows the reader. */
+.guide-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14rem;
+  gap: var(--space-8);
+  align-items: start;
+}
+
+/* The list of sections comes first in the page, so it is reached first, but sits on the right. */
+.guide-body {
+  grid-row: 1;
+  grid-column: 1;
+  min-width: 0;
+  max-width: 54rem;
+}
+
+.guide-aside {
+  position: sticky;
+  top: calc(var(--topbar-height) + var(--space-6));
+  grid-row: 1;
+  grid-column: 2;
+  max-height: calc(100dvh - var(--topbar-height) - var(--space-8));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 84rem) {
+  .guide-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .guide-body,
+  .guide-aside {
+    grid-row: auto;
+    grid-column: auto;
+  }
+
+  .guide-aside {
+    position: static;
+    max-height: none;
+  }
+}
+
+/* The list of sections */
+.toc {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.toc-title {
+  color: var(--color-ink-soft);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.toc ul {
+  display: grid;
+  border-left: 1px solid var(--color-line);
+}
+
+.toc a {
+  display: flex;
+  align-items: center;
+  min-height: var(--target);
+  margin-left: -1px;
+  padding: var(--space-1) var(--space-3);
+  border-left: 2px solid transparent;
+  color: var(--color-ink-soft);
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.toc a:hover {
+  color: var(--color-ink);
+  background: var(--color-surface);
+}
+
+.toc a[aria-current='location'] {
+  border-left-color: var(--color-accent);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+@media (max-width: 84rem) {
+  .toc {
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    margin-bottom: var(--space-7);
+  }
+
+  .toc ul {
+    columns: 2 14rem;
+    column-gap: var(--space-6);
+    border-left: 0;
+  }
+
+  .toc li {
+    break-inside: avoid;
+  }
+
+  .toc a {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+/* Sections: a rule, a small step number, the heading and what made it, then the step itself. */
+.guide-section {
+  padding-top: var(--space-8);
+  scroll-margin-top: calc(var(--topbar-height) + var(--space-4));
+}
+
+.guide-section + .guide-section {
+  margin-top: var(--space-7);
+  border-top: 1px solid var(--color-line);
+}
+
+.guide-section-head {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.guide-step {
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.guide-section-head h2 {
+  font-size: clamp(1.875rem, 1.4rem + 1.4vw, 2.5rem);
+  letter-spacing: -0.03em;
+}
+
+.guide-section .prose {
+  max-width: var(--measure);
+}
+
+.guide-section > * + * {
+  margin-top: var(--space-5);
+}
+
+/* Only the guide's own subheadings: cards and lists inside a section style their own. */
+.guide-section > h3 {
+  margin-top: var(--space-7);
+  font-size: var(--text-xl);
+}
+
+.guide-section > h3 + * {
+  margin-top: var(--space-3);
+}
+
+/* A short numbered how-to, each step a bold line and a sentence. */
+.guide-steps {
+  display: grid;
+  gap: var(--space-4);
+  max-width: var(--measure);
+  counter-reset: step;
+}
+
+.guide-steps li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  counter-increment: step;
+}
+
+.guide-steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  grid-row: span 2;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.guide-steps strong {
+  font-weight: 600;
+}
+
+.guide-steps span {
+  color: var(--color-ink-soft);
+}
+
+/* Prompts quoted in a guide read as text, in the sans, like the rest of the page. */
+.guide-body .prompt {
+  max-width: 48rem;
+}
+
+.guide-body .prompt-label {
+  font-family: var(--font-body);
+  font-weight: 600;
+}
+
+.guide-body .prompt-text {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.65;
+}
+
+/* Pictures. Captions are set in italics, under the picture, as in a book. */
+.guide-figure {
+  display: grid;
+  gap: var(--space-3);
+  margin-block: var(--space-6);
+}
+
+.guide-figure-text {
+  max-width: 48rem;
+}
+
+.guide-figure-wide {
+  max-width: none;
+}
+
+.guide-figure-medium {
+  max-width: 34rem;
+}
+
+.guide-figure-narrow {
+  max-width: 22rem;
+}
+
+.guide-figure-images {
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+@media (max-width: 40rem) {
+  .guide-figure-images {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* No panel behind a picture: art drawn on a transparent background sits on the page itself. */
+.guide-figure-cell {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+}
+
+.guide-figure-cell img {
+  width: 100%;
+  height: auto;
+}
+
+.guide-figure-label {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius);
+  background: #0b0b0d;
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.guide-figure figcaption {
+  max-width: var(--measure);
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+  font-style: italic;
+  line-height: 1.55;
+}
+
+/* Before and after */
+.compare-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--color-stage);
+}
+
+.compare-stage img {
+  width: 100%;
+  height: auto;
+}
+
+.compare-before {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--position, 50%)) 0 0);
+}
+
+.compare-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--position, 50%);
+  width: 2px;
+  margin-left: -1px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgb(11 11 13 / 0.5);
+  pointer-events: none;
+}
+
+.compare-tag-after {
+  left: auto;
+  right: var(--space-2);
+}
+
+.compare-control {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+}
+
+.compare-control input {
+  width: 100%;
+  min-height: var(--target);
+  margin: 0;
+  accent-color: var(--color-ink);
+}
+
+/* A short block of code or data. It scrolls sideways on a phone, so it can take focus. */
+.guide-code {
+  max-width: 48rem;
+  padding: var(--space-4) var(--space-5);
+  overflow-x: auto;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+/* The pipeline: one row per stage, in order, with what did the work on the right. */
+.pipeline {
+  display: grid;
+  max-width: 48rem;
+  margin-block: var(--space-6);
+  border-top: 1px solid var(--color-line);
+  counter-reset: stage;
+}
+
+.pipeline > li {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) minmax(0, 14rem);
+  grid-template-rows: auto auto 1fr;
+  gap: var(--space-1) var(--space-4);
+  align-items: start;
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--color-line);
+  counter-increment: stage;
+}
+
+.pipeline > li::before {
+  content: counter(stage);
+  grid-row: span 2;
+  color: var(--color-accent);
+  font-size: var(--text-base);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+.pipeline h3 {
+  grid-column: 2;
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.pipeline p {
+  grid-column: 2;
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.pipeline .model-chips {
+  grid-column: 3;
+  grid-row: 1 / span 3;
+  align-self: center;
+  justify-content: flex-end;
+}
+
+@media (max-width: 40rem) {
+  .pipeline > li {
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+  }
+
+  .pipeline > li::before {
+    grid-row: span 3;
+  }
+
+  .pipeline .model-chips {
+    grid-column: 2;
+    grid-row: auto;
+    justify-content: flex-start;
+    margin-top: var(--space-2);
+  }
+}
+
+/* One frame, layer by layer. Pictures swap with :has(); without it the first one shows. */
+.layers-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--color-stage);
+}
+
+.layers-picture {
+  width: 100%;
+  height: auto;
+  visibility: hidden;
+}
+
+.layers-picture + .layers-picture {
+  position: absolute;
+  inset: 0;
+}
+
+.layers:has(li:nth-child(1) input:checked) .layers-picture:nth-child(1),
+.layers:has(li:nth-child(2) input:checked) .layers-picture:nth-child(2),
+.layers:has(li:nth-child(3) input:checked) .layers-picture:nth-child(3),
+.layers:has(li:nth-child(4) input:checked) .layers-picture:nth-child(4),
+.layers:has(li:nth-child(5) input:checked) .layers-picture:nth-child(5),
+.layers:has(li:nth-child(6) input:checked) .layers-picture:nth-child(6) {
+  visibility: visible;
+}
+
+@supports not selector(:has(*)) {
+  .layers-picture:first-child {
+    visibility: visible;
+  }
+}
+
+.guide-figure .layers-choice {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-style: normal;
+}
+
+.layers-choice legend {
+  margin-bottom: var(--space-2);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.layers-choice ol {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.layers-choice label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-panel);
+  cursor: pointer;
+}
+
+.layers-choice label:hover {
+  background: var(--color-surface);
+}
+
+.layers-choice label:has(input:checked) {
+  background: var(--color-surface);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+.layers-choice input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.layers-title {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.layers-text {
+  grid-column: 2;
+  color: var(--color-ink-soft);
+  font-style: italic;
+  line-height: 1.5;
+}
+
+/*
+ * Annotated cutout. Narrow: the art, then its notes as a numbered list. Wide: notes either side of
+ * the art at the height of what they describe, with leader lines to their pins. The figure is the
+ * container, so the switch follows the column's width rather than the window's.
+ */
+.cutout {
+  container-type: inline-size;
+}
+
+.cutout-stage {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.cutout-art {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 20rem);
+}
+
+.cutout-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cutout-marks,
+.cutout-leaders {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cutout-marks line,
+.cutout-leaders polyline {
+  fill: none;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.cutout-guide {
+  stroke: var(--color-line-strong);
+  stroke-dasharray: 5 4;
+}
+
+.cutout-dimension line {
+  stroke: var(--color-ink-soft);
+}
+
+.cutout-leaders {
+  display: none;
+}
+
+.cutout-leaders polyline {
+  stroke: var(--color-line-strong);
+}
+
+.cutout-mark-label {
+  position: absolute;
+  padding: 0.05rem 0.4rem;
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+.cutout-pin,
+.cutout-number {
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.cutout-pin {
+  position: absolute;
+  box-shadow: 0 0 0 2px var(--color-bg);
+  transform: translate(-50%, -50%);
+}
+
+.cutout-notes {
+  display: grid;
+  gap: var(--space-4);
+  max-width: var(--measure);
+}
+
+.cutout-note {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.15rem var(--space-3);
+  align-items: start;
+}
+
+.cutout-number {
+  grid-row: span 2;
+  margin-top: 0.05rem;
+}
+
+.cutout-note-title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.cutout-note-text {
+  grid-column: 2;
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+@container (min-width: 40rem) {
+  .cutout-stage {
+    position: relative;
+    display: block;
+    aspect-ratio: var(--stage-ratio);
+  }
+
+  .cutout-art {
+    position: absolute;
+    top: 0;
+    left: calc((1 - var(--share)) * 50%);
+    width: calc(var(--share) * 100%);
+  }
+
+  .cutout-leaders {
+    display: block;
+  }
+
+  .cutout-notes {
+    display: block;
+    max-width: none;
+  }
+
+  .cutout-note {
+    position: absolute;
+    top: var(--at);
+    width: calc((1 - var(--share)) * 50% - 2%);
+    transform: translateY(-50%);
+  }
+
+  .cutout-note-left {
+    right: calc(50% + var(--share) * 50% + 2%);
+    grid-template-columns: minmax(0, 1fr) auto;
+    text-align: right;
+  }
+
+  .cutout-note-left .cutout-number {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .cutout-note-left .cutout-note-title,
+  .cutout-note-left .cutout-note-text {
+    grid-column: 1;
+  }
+
+  .cutout-note-right {
+    left: calc(50% + var(--share) * 50% + 2%);
+  }
+}
+
+/*
+ * Lineup: characters cut out of their model sheet, standing on one ground line on the page itself.
+ * Wide: each name sits under its character. Narrow: the names wrap as one line, in the same order.
+ */
+.lineup {
+  container-type: inline-size;
+}
+
+.lineup-art {
+  position: relative;
+}
+
+/* The ground line, behind the feet. */
+.lineup-art::before {
+  position: absolute;
+  top: var(--ground);
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--color-line-strong);
+  content: '';
+}
+
+.lineup-art img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.lineup-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+@container (min-width: 40rem) {
+  .lineup-names {
+    position: relative;
+    display: block;
+    height: 1.4em;
+  }
+
+  .lineup-names li {
+    position: absolute;
+    left: var(--x);
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+}
+
+/* Sound */
+.guide-audio {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 48rem;
+  margin-block: var(--space-6);
+}
+
+.guide-audio ul {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.guide-audio li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 17rem);
+  gap: var(--space-3) var(--space-5);
+  align-items: center;
+  padding: var(--space-4);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+
+.guide-audio audio {
+  width: 100%;
+  min-height: var(--target);
+}
+
+.audio-text {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.audio-name {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.audio-meta {
+  color: var(--color-ink-soft);
+  font-size: 0.8125rem;
+}
+
+.audio-prompt {
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.guide-audio figcaption {
+  max-width: var(--measure);
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+  font-style: italic;
+}
+
+@media (max-width: 40rem) {
+  .guide-audio li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A chart with the same numbers in a table underneath. */
+.guide-chart {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 48rem;
+  margin-block: var(--space-6);
+}
+
+.guide-chart figcaption {
+  max-width: var(--measure);
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+  font-style: italic;
+}
+
+.guide-chart details {
+  font-size: var(--text-sm);
+}
+
+.guide-chart summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  color: var(--color-accent);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table th,
+.data-table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+  text-align: right;
+}
+
+.data-table th:first-child,
+.data-table td:first-child {
+  text-align: left;
+}
+
+.data-table thead th {
+  color: var(--color-ink-soft);
+  font-weight: 600;
+}
+
+/*
+ * Dumbbell chart. Two shades of one hue, checked for colour-blind separation and contrast against
+ * each theme's surface: lighter for before and darker for after on white, the other way round on
+ * the dark surface. Text keeps the text colours; the dots carry the series.
+ */
+.dumbbell {
+  --series-before: #ab77ff;
+  --series-after: #5718c0;
+  --label-width: 6.75rem;
+  --change-width: 3.5rem;
+}
+
+:root[data-theme='dark'] .dumbbell {
+  --series-before: #6d4bc4;
+  --series-after: #a089f3;
+}
+
+.dumbbell-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  font-size: var(--text-sm);
+}
+
+.dumbbell-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dumbbell-key {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--key);
+}
+
+.dumbbell-key-before {
+  --key: var(--series-before);
+}
+
+.dumbbell-key-after {
+  --key: var(--series-after);
+}
+
+.dumbbell-stage,
+.dumbbell-plot {
+  position: relative;
+}
+
+.dumbbell-grid {
+  position: absolute;
+  inset: 0 var(--change-width) 0 var(--label-width);
+  pointer-events: none;
+}
+
+.dumbbell-grid span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--at);
+  width: 1px;
+  background: var(--color-line);
+}
+
+.dumbbell-grid .dumbbell-zero {
+  background: var(--color-line-strong);
+}
+
+.dumbbell-mark {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--label-width) minmax(0, 1fr) var(--change-width);
+  align-items: center;
+  min-height: var(--target);
+  border-radius: var(--radius);
+}
+
+.dumbbell-mark:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 0;
+}
+
+.dumbbell-label {
+  padding-right: var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: right;
+}
+
+.dumbbell-track {
+  position: relative;
+  align-self: stretch;
+}
+
+.dumbbell-bar {
+  position: absolute;
+  top: 50%;
+  left: var(--from);
+  right: calc(100% - var(--to));
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 1px;
+  background: var(--color-line-strong);
+}
+
+.dumbbell-dot {
+  position: absolute;
+  top: 50%;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin: -0.4375rem 0 0 -0.4375rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--color-bg);
+}
+
+.dumbbell-before {
+  left: var(--before);
+  background: var(--series-before);
+}
+
+.dumbbell-after {
+  left: var(--after);
+  background: var(--series-after);
+}
+
+.dumbbell-change {
+  padding-left: var(--space-3);
+  color: var(--color-ink-soft);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dumbbell-scale {
+  position: relative;
+  height: 1.75rem;
+  margin-inline: var(--label-width) var(--change-width);
+  color: var(--color-ink-soft);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dumbbell-scale span {
+  position: absolute;
+  top: var(--space-1);
+  left: var(--at);
+  transform: translateX(-50%);
+}
+
+.dumbbell-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-inline: var(--label-width) var(--change-width);
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+}
+
+.dumbbell-readout {
+  position: absolute;
+  z-index: 2;
+  left: var(--label-width);
+  max-width: min(30rem, calc(100% - var(--label-width)));
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-panel);
+  background: var(--color-ink);
+  color: var(--color-bg);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+@media (max-width: 40rem) {
+  .dumbbell {
+    --label-width: 5.5rem;
+    --change-width: 3.5rem;
+  }
+
+  .dumbbell-label {
+    padding-right: var(--space-3);
+  }
+
+  .dumbbell-change {
+    padding-left: var(--space-2);
+  }
+
+  .dumbbell-scale .dumbbell-minor {
+    visibility: hidden;
+  }
+
+  .dumbbell-readout {
+    left: 0;
+    max-width: 100%;
+  }
+}
+
+/* Concept cards sized to the reading column rather than to the window. */
+.guide-section .concept-list {
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+}
+
+/* A short stack of prompt lines */
+.prompt-stack {
+  display: grid;
+  gap: var(--space-5);
+}

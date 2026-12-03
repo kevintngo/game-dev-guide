@@ -9,6 +9,9 @@ card: the moving demo, its name and one sentence. The card opens the concept's o
 the demo with its controls, the prompt line, how it works and what to watch for. The glossary holds
 only the words those pages use.
 
+Guides tell the story of one whole game made with models on fal: the brief, the prompts, the
+models, the pictures they made and how the code puts them on screen.
+
 The look: white page, black ink, flat brand colours, 2 pixel corners, dotted rules and pixel-square
 decorations. The layout is a documentation layout: a sidebar with the topics and one column of
 content.
@@ -47,14 +50,15 @@ src/
     kit/                Shared 3D stage: camera, lights, ground, labels, helpers
     scenes/             One file per demo. The file name is the concept id
     registry.ts         Finds scenes by file name
-  data/                 Topics, glossary, decoration prompts, site name
+  data/                 Topics, guides, glossary, decoration prompts, site name
   components/           Astro components (kebab-case files)
   layouts/              The page shell: sidebar, top bar, footer, search
-  pages/                Routes: overview, concepts, topics, glossary, accessibility
-  scripts/              Small browser scripts: search, theme, copy, demo element
-  styles/               tokens, base, layout, components, demo stage
+  pages/                Routes: overview, concepts, topics, guides, glossary, accessibility
+  scripts/              Small browser scripts: search, theme, copy, demo element, compare slider
+  styles/               tokens, base, layout, components, demo stage, guide
 public/
   decorations/          The decoration tiles
+  guides/<id>/          Pictures and sound for each guide
 archive/                Concepts, scenes and components that were cut. Not built, not type-checked
 ```
 
@@ -82,6 +86,20 @@ can be read. To bring back a concept that was cut, move its two files from `arch
 
 To add a topic, add it to `src/data/topics.ts` and add a tile of the same name to
 `src/data/decorations.ts`.
+
+## Add a guide
+
+1. Add an entry to `src/data/guides.ts`: its id, title, summary, cover picture and the fal models it
+   used. The sidebar, the overview, the guides page and search read from this list.
+2. Add `src/pages/guides/<id>.astro`. `src/pages/guides/the-last-lantern.astro` is the one to copy.
+   It uses `GuideFigure` for pictures with captions, `AnnotatedCutout` for one piece of art with
+   numbered notes around it, `LineupFigure` for characters in a row on one ground line,
+   `CompareSlider` for before and after, `LayerSteps` for a picture built up in layers,
+   `DumbbellChart` for before and after numbers and `PromptBlock` for prompts. Its styles are in
+   `src/styles/guide.css`.
+3. Put its pictures and sound in `public/guides/<id>/`. Save pictures as WebP, about 1600 pixels
+   wide at most, and give each one alt text that says what is in it. The caption under it says what
+   to notice. Art on a transparent background sits on the page itself, with no panel behind it.
 
 ### Rules for demos
 

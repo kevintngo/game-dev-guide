@@ -1,0 +1,56 @@
+---
+import { withBase } from '../lib/paths';
+
+/**
+ * One frame, built up layer by layer. The list under the picture is its caption and its control:
+ * choose a layer and the picture shows the frame up to that layer. Every layer's text stays on the
+ * page, the choice is a native radio group (arrow keys move it), and CSS alone swaps the pictures.
+ */
+interface Layer {
+  src: string;
+  alt: string;
+  title: string;
+  text: string;
+}
+
+interface Props {
+  /** Groups the radio buttons; must be unique on the page. */
+  name: string;
+  legend: string;
+  layers: Layer[];
+  width: number;
+  height: number;
+}
+
+const { name, legend, layers, width, height } = Astro.props;
+---
+
+<figure class="guide-figure guide-figure-wide layers">
+  <div class="layers-stage">
+    {
+      layers.map((layer) => (
+        <img class="layers-picture" src={withBase(layer.src)} alt={layer.alt} width={width} height={height} loading="lazy" decoding="async" />
+      ))
+    }
+  </div>
+  <figcaption>
+    <fieldset class="layers-choice">
+      <legend>{legend}</legend>
+      <ol>
+        {
+          layers.map((layer, index) => (
+            <li>
+              <label>
+                <input type="radio" name={name} value={String(index + 1)} checked={index === 0} />
+                <span class="layers-title">
+                  {index + 1}. {layer.title}
+                </span>
+                <span class="layers-text">{layer.text}</span>
+              </label>
+            </li>
+          ))
+        }
+      </ol>
+    </fieldset>
+  </figcaption>
+</figure>

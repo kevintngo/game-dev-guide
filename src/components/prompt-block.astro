@@ -6,20 +6,24 @@ interface Props {
   text: string;
   /** Names the concept in the copy button, so the button makes sense out of context. */
   subject: string;
+  /** The line over the text. A quote from a brief, say, rather than a line to paste. */
+  label?: string;
 }
 
-const { text, subject } = Astro.props;
+const { text, subject, label } = Astro.props;
+// "Copy the prompt line for Particle systems", or for a quote, "Copy the brief's art direction".
+const copyName = label ? subject : `the prompt line for ${subject}`;
 const id = `prompt-${subject.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 ---
 
 <div class="prompt">
   <DottedFrame />
   <div class="prompt-head">
-    <span class="prompt-label">Paste into your prompt</span>
+    <span class="prompt-label">{label ?? 'Paste into your prompt'}</span>
     <button class="button button-quiet button-small copy-button" type="button" data-copy={id}>
       <Icon name="copy" />
       <span data-copy-label>Copy</span>
-      <span class="visually-hidden"> the prompt line for {subject}</span>
+      <span class="visually-hidden"> {copyName}</span>
     </button>
   </div>
   <p class="prompt-text" id={id}>{text}</p>
