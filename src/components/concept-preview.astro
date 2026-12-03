@@ -1,0 +1,30 @@
+---
+import DemoStage from './demo-stage.astro';
+import Icon from './icon.astro';
+import { conceptPath, type Concept } from '../lib/concepts';
+
+/**
+ * One concept on a topic page, kept to a glance: the moving demo, the name and
+ * one sentence. The controls, the prompt line and the explanation are on the
+ * concept's own page, and the whole card links there.
+ */
+interface Props {
+  concept: Concept;
+  /** Label for the link to the full page. */
+  more: string;
+}
+
+const { concept, more } = Astro.props;
+const { title, summary, caption } = concept.data;
+const headingId = `preview-${concept.id}`;
+---
+
+<article class="preview" id={concept.id} aria-labelledby={headingId}>
+  <DemoStage demo={concept.id} title={title} caption={caption} variant="preview" />
+  <h2 id={headingId}>{title}</h2>
+  <p class="preview-summary">{summary}</p>
+  <a class="text-link" href={conceptPath(concept)}>
+    {more}<span class="visually-hidden">: {title}</span>
+    <Icon name="arrow-right" />
+  </a>
+</article>

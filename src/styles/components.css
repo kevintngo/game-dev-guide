@@ -708,94 +708,57 @@
   margin: var(--space-2) var(--space-2) var(--space-4);
 }
 
-/* Topic page: the list of its concepts, then one block per concept. */
-.lesson-index ol {
+/* Topic page: one card per concept. The picture, its name and one sentence. */
+.previews {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-  gap: 0 var(--space-6);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8) var(--space-6);
+  margin-bottom: var(--space-8);
 }
 
-.lesson-index a {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--target);
-  border-bottom: 1px solid var(--color-line);
-  color: var(--color-ink);
-  text-decoration: none;
+@media (max-width: 52rem) {
+  .previews {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+  }
 }
 
-.lesson-index a span {
-  color: var(--color-ink-soft);
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-}
-
-.lesson-index a:hover {
-  border-bottom-color: var(--color-ink);
-}
-
-/* One concept: its name, the live demo, and the prompt line beside it on wide screens. */
-.lesson {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-5);
-  padding-block: var(--space-8);
-  scroll-margin-top: var(--topbar-height);
-}
-
-.lesson-head {
+.preview {
+  position: relative;
   display: grid;
   gap: var(--space-2);
   align-content: start;
+  justify-items: start;
+  scroll-margin-top: calc(var(--topbar-height) + var(--space-5));
 }
 
-.lesson-number {
-  color: var(--color-ink-soft);
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
+.preview demo-stage {
+  justify-self: stretch;
+  margin-bottom: var(--space-3);
 }
 
-.lesson-summary {
+.preview h2 {
+  font-size: var(--text-xl);
+}
+
+.preview-summary {
   max-width: 30em;
   color: var(--color-ink-soft);
-  font-size: var(--text-lg);
-  line-height: 1.4;
 }
 
-.lesson-body {
-  display: grid;
-  gap: var(--space-3);
-  align-content: start;
-  justify-items: start;
+/* The whole card is the target; the link text stays the accessible name. */
+.preview .text-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-panel);
 }
 
-.lesson-body .prompt {
-  justify-self: stretch;
+.preview .text-link:focus-visible {
+  outline: none;
 }
 
-@media (min-width: 86rem) {
-  .lesson {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    grid-template-rows: auto 1fr;
-    column-gap: var(--space-7);
-  }
-
-  .lesson-demo {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-  }
-
-  .lesson-head {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .lesson-body {
-    grid-column: 2;
-    grid-row: 2;
-  }
+.preview .text-link:focus-visible::after {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
 }

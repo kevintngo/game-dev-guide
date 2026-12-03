@@ -353,6 +353,35 @@ demo-stage {
   font-size: var(--text-sm);
 }
 
+/* Preview variant: the moving picture and a pause button in its corner. */
+demo-stage[data-variant='preview'] {
+  max-width: none;
+}
+
+demo-stage[data-variant='preview'] figure {
+  position: relative;
+}
+
+demo-stage[data-variant='preview'] .demo-viewport {
+  border-radius: var(--radius-panel);
+  touch-action: auto;
+  cursor: inherit;
+}
+
+.demo-toggle {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  /* Above the link that covers the card the preview sits in. */
+  z-index: 1;
+  width: var(--target);
+  height: var(--target);
+  padding: 0;
+  border-color: var(--color-line-strong);
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+
 /* Hero variant: no chrome, only a pause control. */
 demo-stage[data-variant='hero'] {
   max-width: none;

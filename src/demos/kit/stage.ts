@@ -26,6 +26,11 @@ export interface StageOptions {
   labelLayer?: HTMLElement | null;
   pixelRatio?: number;
   onReadout?: (id: string, text: string) => void;
+  /**
+   * A square in the bottom right corner that labels must stay out of, for a button drawn over
+   * the stage. `size` is its side and `inset` its distance from both edges, in CSS pixels.
+   */
+  keepClear?: { size: number; inset: number };
 }
 
 interface Label {
@@ -68,6 +73,7 @@ export class Stage {
   private readonly definition: DemoDefinition;
   private readonly instance: DemoInstance;
   private readonly labelLayer: HTMLElement | null;
+  private readonly keepClear: { size: number; inset: number } | null;
   private readonly labels: Label[] = [];
   private readonly onReadout: ((id: string, text: string) => void) | undefined;
   private readonly projected = new THREE.Vector3();
@@ -90,6 +96,7 @@ export class Stage {
     const { canvas, definition, theme } = options;
     this.definition = definition;
     this.labelLayer = options.labelLayer ?? null;
+    this.keepClear = options.keepClear ?? null;
     this.onReadout = options.onReadout;
     this.palette = getPalette(theme);
 
@@ -369,6 +376,10 @@ export class Stage {
 
     const boxes = this.boxes;
     boxes.length = 0;
+    if (this.keepClear) {
+      const { size, inset } = this.keepClear;
+      boxes.push({ x: this.width - inset - size, y: this.height - inset - size, w: size, h: size });
+    }
     const maxX = this.width - LABEL_EDGE;
     const maxY = this.height - LABEL_EDGE;
 

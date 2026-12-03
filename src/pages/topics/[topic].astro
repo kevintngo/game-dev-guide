@@ -1,6 +1,6 @@
 ---
 import Breadcrumbs from '../../components/breadcrumbs.astro';
-import ConceptLesson from '../../components/concept-lesson.astro';
+import ConceptPreview from '../../components/concept-preview.astro';
 import DecorationTile from '../../components/decoration-tile.astro';
 import { topics, type Topic } from '../../data/topics';
 import BaseLayout from '../../layouts/base-layout.astro';
@@ -20,7 +20,6 @@ interface Props {
 
 const { topic, next } = Astro.props;
 const concepts = conceptsInTopic(await getConcepts(), topic.id);
-const number = (index: number) => String(index + 1).padStart(2, '0');
 ---
 
 <BaseLayout title={topic.title} description={topic.summary}>
@@ -34,29 +33,9 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
     <DecorationTile name={topic.tile} />
   </div>
 
-  <nav class="lesson-index" aria-label="Concepts in this topic">
-    <ol>
-      {
-        concepts.map((concept, index) => (
-          <li>
-            <a href={`#${concept.id}`}>
-              <span aria-hidden="true">{number(index)}</span>
-              {concept.data.title}
-            </a>
-          </li>
-        ))
-      }
-    </ol>
-  </nav>
-
-  {
-    concepts.map((concept, index) => (
-      <>
-        {index > 0 && <hr class="dotted-rule" />}
-        <ConceptLesson concept={concept} number={index + 1} more={topic.more} />
-      </>
-    ))
-  }
+  <div class="previews">
+    {concepts.map((concept) => <ConceptPreview concept={concept} more={topic.more} />)}
+  </div>
 
   {
     next && (

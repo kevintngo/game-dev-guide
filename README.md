@@ -2,11 +2,12 @@
 
 A visual guide to the ideas that decide whether a game works and feels right: 42 concepts in 7
 topics. Each concept has a live 3D demo you can change and a prompt line to paste into an AI coding
-tool. A longer explanation is one link away.
+tool.
 
-It is kept small on purpose. A topic page shows every concept in it as one block: the demo, a
-sentence on what it shows, and the prompt line. A concept's own page adds how it works and what to
-watch for. The glossary holds only the words those pages use.
+It is kept small on purpose, and it starts at a glance. A topic page shows every concept in it as a
+card: the moving demo, its name and one sentence. The card opens the concept's own page, which has
+the demo with its controls, the prompt line, how it works and what to watch for. The glossary holds
+only the words those pages use.
 
 The look: white page, black ink, flat brand colours, 2 pixel corners, dotted rules and pixel-square
 decorations. The layout is a documentation layout: a sidebar with the topics and one column of

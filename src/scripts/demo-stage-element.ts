@@ -16,8 +16,9 @@ import { POSTER_PREFIX } from './frame-cache.ts';
 
 /**
  * A browser gives a page only so many WebGL contexts. A topic page holds up to
- * eight demos, so only the ones used most recently keep theirs. A demo that
- * gives its context up is rebuilt, with the same settings, when it comes back.
+ * seven demos, so off-screen ones give theirs up once this many are in use. A
+ * demo that gives its context up is rebuilt, with the same settings, when it
+ * comes back. Demos on screen always keep theirs.
  */
 const MAX_LIVE = 5;
 const live: DemoStageElement[] = [];
@@ -58,6 +59,11 @@ class DemoStageElement extends HTMLElement {
 
   private get demoId(): string {
     return this.dataset.demo ?? '';
+  }
+
+  /** Only the default variant shows its caption and takes input on the stage itself. */
+  private get full(): boolean {
+    return (this.dataset.variant ?? 'default') === 'default';
   }
 
   private ref<T extends HTMLElement>(name: string): T | null {
@@ -168,7 +174,9 @@ class DemoStageElement extends HTMLElement {
       console.error(`Demo "${this.demoId}" failed to start`, error);
       if (status) {
         status.hidden = false;
-        status.textContent = 'This 3D demo could not start in your browser. The text below describes what it shows.';
+        status.textContent = this.full
+          ? 'This 3D demo could not start in your browser. The text below describes what it shows.'
+          : 'This 3D demo could not start in your browser.';
       }
     } finally {
       this.loading = false;
@@ -189,11 +197,20 @@ class DemoStageElement extends HTMLElement {
       canvas.replaceWith(fresh);
       canvas = fresh;
     }
+    // A preview draws its pause button over the stage. Labels keep out of that corner.
+    const toggle = this.querySelector<HTMLElement>('.demo-toggle');
+    const keepClear = toggle
+      ? {
+          size: toggle.offsetWidth,
+          inset: viewport.getBoundingClientRect().right - toggle.getBoundingClientRect().right,
+        }
+      : null;
     this.stage = new this.StageClass({
       canvas,
       definition: this.definition,
       theme: currentTheme(),
       ...(values ? { values } : {}),
+      ...(keepClear ? { keepClear } : {}),
       labelLayer: this.ref('labels'),
       onReadout: (id, text) => {
         const node = this.readoutNodes.get(id);
@@ -385,7 +402,8 @@ class DemoStageElement extends HTMLElement {
   /** Optional pointer control: drag sideways to turn the view. */
   private bindPointer(): void {
     const viewport = this.ref('viewport');
-    if (!viewport) return;
+    // A preview is a picture inside a link, so it does not take drags.
+    if (!viewport || !this.full) return;
 
     viewport.addEventListener('pointerdown', (event) => {
       if (!this.stage || this.definition?.orbit === false || event.button !== 0) return;
