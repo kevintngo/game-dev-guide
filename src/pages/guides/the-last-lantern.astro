@@ -186,7 +186,7 @@ const tryIt = [
   <Breadcrumbs items={[{ label: 'Guides', href: guidePath() }, { label: guide.title }]} />
 
   <header class="guide-head">
-    <h1>How we made <span class="mark">The Last Lantern</span></h1>
+    <h1>How I made <span class="mark">The Last Lantern</span></h1>
     <p class="lead">
       A hand-drawn tower defense game. Models on fal made the art, sound and music; an AI coding agent wrote the code.
       Here's how, step by step.
@@ -200,12 +200,21 @@ const tryIt = [
     </div>
   </header>
 
-  <GuideFigure
-    size="wide"
-    eager
-    images={[{ ...guide.cover }]}
-    caption="Emberfall Pass. The ground is one painting from GPT Image 2.6; the game draws the towers, foes, light and shadows on top."
-  />
+  <figure class="guide-figure guide-figure-wide guide-video">
+    <video
+      controls
+      playsinline
+      preload="metadata"
+      poster={withBase(`${dir}/making-of-poster.webp`)}
+      width="1920"
+      height="1080"
+      aria-label="How I made The Last Lantern, a video walkthrough"
+    >
+      <source src={withBase(`${dir}/making-of.mp4`)} type="video/mp4" />
+      <track kind="captions" src={withBase(`${dir}/making-of.en.vtt`)} srclang="en" label="English" />
+    </video>
+    <figcaption>The whole story in 2 minutes 37 seconds, from the first prompt to the colour fix. The steps below go through it in detail.</figcaption>
+  </figure>
 
   <div class="guide-layout">
     <div class="guide-aside">

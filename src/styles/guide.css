@@ -1412,3 +1412,12 @@
   display: grid;
   gap: var(--space-5);
 }
+
+/* The making-of video under the guide's title. */
+.guide-video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-panel);
+  background: #0c0b12;
+}

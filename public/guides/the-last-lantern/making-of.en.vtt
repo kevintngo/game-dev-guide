@@ -1,0 +1,180 @@
+WEBVTT
+
+1
+00:00:01.200 --> 00:00:06.520
+This is The Last Lantern, a tower defense
+game that looks like a '90s cartoon.
+
+2
+00:00:06.560 --> 00:00:10.480
+Every picture, sound and song in it came
+from models on fal,
+
+3
+00:00:10.520 --> 00:00:15.530
+and an AI coding agent wrote the code.
+Here's how I made it, step by step.
+
+4
+00:00:16.400 --> 00:00:19.480
+It all starts with one prompt to the
+coding agent,
+
+5
+00:00:19.520 --> 00:00:21.200
+written like a director's brief:
+
+6
+00:00:21.240 --> 00:00:26.090
+the game in one sentence, the look in
+visual words, and what to avoid.
+
+7
+00:00:28.100 --> 00:00:32.460
+From there, the agent built a pipeline
+around four models on fal.
+
+8
+00:00:32.500 --> 00:00:37.420
+GPT Image 2.6 paints the maps, the
+characters and the towers.
+
+9
+00:00:37.460 --> 00:00:40.620
+SAM 3 finds things inside those paintings.
+
+10
+00:00:40.660 --> 00:00:43.820
+And ElevenLabs makes the sound effects and
+the music.
+
+11
+00:00:43.860 --> 00:00:46.260
+Each job is just a few lines of JSON,
+
+12
+00:00:46.300 --> 00:00:50.270
+and a small Python script sends them off
+and saves whatever comes back.
+
+13
+00:00:51.500 --> 00:00:53.860
+The first pictures weren't game art at
+all.
+
+14
+00:00:53.900 --> 00:00:57.300
+They were concept paintings, made to lock
+in the look.
+
+15
+00:00:57.340 --> 00:01:01.140
+From then on, almost every request sent
+one along as a reference,
+
+16
+00:01:01.180 --> 00:01:04.710
+and that's what keeps thousands of frames
+in a single style.
+
+17
+00:01:06.300 --> 00:01:08.230
+Maps are where it gets clever.
+
+18
+00:01:08.460 --> 00:01:10.820
+Each land is one big painting,
+
+19
+00:01:10.860 --> 00:01:15.510
+but the game needs to know exactly where
+the road is. So the layout comes first.
+
+20
+00:01:15.660 --> 00:01:19.140
+A script plans the road and the build pads
+in code,
+
+21
+00:01:19.180 --> 00:01:23.780
+and draws them as a simple sketch. GPT
+Image paints right over it.
+
+22
+00:01:23.820 --> 00:01:28.980
+Then SAM 3 finds the painted road and
+pads, and the layout snaps onto them.
+
+23
+00:01:29.020 --> 00:01:31.990
+That's why the monsters walk right on the
+painted road.
+
+24
+00:01:33.500 --> 00:01:36.310
+Characters are animated like a real
+cartoon.
+
+25
+00:01:36.460 --> 00:01:40.500
+Each land gets a model sheet, with the
+whole cast drawn to scale.
+
+26
+00:01:40.540 --> 00:01:43.420
+Then every animation is a single request:
+
+27
+00:01:43.460 --> 00:01:47.860
+the sheet goes in, and eight frames come
+out, on a transparent background.
+
+28
+00:01:47.900 --> 00:01:49.540
+Raw frames wobble, though,
+
+29
+00:01:49.580 --> 00:01:53.300
+because the model never draws a character
+in exactly the same spot.
+
+30
+00:01:53.340 --> 00:01:56.020
+So a script pins every frame at the feet,
+
+31
+00:01:56.060 --> 00:02:00.230
+scales it to the right height, and packs
+it all into one sprite sheet.
+
+32
+00:02:01.500 --> 00:02:07.590
+For sound, ElevenLabs turns a short
+description into an effect. Like a cannon.
+
+33
+00:02:09.100 --> 00:02:10.710
+An ice wall.
+
+34
+00:02:12.200 --> 00:02:14.530
+Or a crackling brazier.
+
+35
+00:02:16.600 --> 00:02:19.080
+Every land gets its own music too,
+
+36
+00:02:19.120 --> 00:02:23.490
+and a script levels every file, so nothing
+jumps out over the rest.
+
+37
+00:02:25.100 --> 00:02:29.620
+One prompt, four models on fal, and a lot
+of small steps.
+
+38
+00:02:29.660 --> 00:02:31.750
+That's how I made The Last Lantern.
+

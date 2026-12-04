@@ -20,7 +20,7 @@ export interface Guide {
 export const guides: readonly Guide[] = [
   {
     id: 'the-last-lantern',
-    title: 'How we made The Last Lantern',
+    title: 'How I made The Last Lantern',
     summary:
       'A hand-drawn tower defense game. Models on fal made the art, sound and music, and an AI coding agent wrote the code.',
     cover: {
