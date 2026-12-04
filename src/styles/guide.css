@@ -751,20 +751,62 @@
   position: absolute;
   top: 50%;
   right: 3%;
-  display: grid;
-  gap: 1.6cqw;
   width: 27%;
   transform: translateY(-50%);
 }
 
+.stack-layers {
+  display: grid;
+  gap: 1.6cqw;
+}
+
+.stack.is-animated .stack-hint {
+  opacity: var(--rows);
+}
+
 .stack-list li {
+  font-size: clamp(0.8125rem, 1.5cqw, 1.125rem);
+  line-height: 1.3;
+  transition: opacity 0.3s;
+}
+
+/* Each row is a button that holds the stack on its layer. */
+.stack-pick {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0.15em 0.9em;
   align-items: center;
-  font-size: clamp(0.8125rem, 1.5cqw, 1.125rem);
-  line-height: 1.3;
-  transition: opacity 0.3s;
+  width: 100%;
+  margin: -0.4em -0.6em;
+  padding: 0.4em 0.6em;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: content-box;
+}
+
+.stack-pick:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.stack-pick:focus-visible {
+  outline: 2px solid #c0b1ff;
+  outline-offset: 2px;
+}
+
+.stack.is-animated .stack-list li:has(.stack-pick:hover),
+.stack.is-animated .stack-list li:has(.stack-pick:focus-visible) {
+  opacity: max(0.85, var(--rows));
+}
+
+.stack-hint {
+  margin-bottom: 0.4em;
+  color: rgb(244 242 255 / 0.6);
+  font-size: clamp(0.75rem, 1.15cqw, 0.875rem);
 }
 
 .stack.is-animated .stack-list li {
@@ -851,9 +893,12 @@
     top: auto;
     right: auto;
     width: auto;
-    gap: var(--space-3);
     padding: var(--space-2) var(--space-4) var(--space-5);
     transform: none;
+  }
+
+  .stack-layers {
+    gap: var(--space-3);
   }
 
   .stack-list li {

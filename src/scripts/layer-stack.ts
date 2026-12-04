@@ -36,6 +36,9 @@ function start(figure: HTMLElement) {
   let paused = false;
   let visible = false;
   let frame = 0;
+  /** While paused, frames still run until the chosen layer has eased into place. */
+  let settling = false;
+  const picks = rows.map((row) => row.querySelector<HTMLButtonElement>('.stack-pick'));
   const lift = planes.map(() => 0);
 
   const draw = (t: number, dt: number) => {
@@ -61,24 +64,28 @@ function start(figure: HTMLElement) {
       plane.style.setProperty('--op', (1 + (dim - 1) * spread).toFixed(3));
     });
     rows.forEach((row, index) => row.classList.toggle('is-active', index === active));
+    picks.forEach((pick, index) => pick?.setAttribute('aria-pressed', String(paused && index === active)));
+    settling = lift.some((value, index) => Math.abs((index === active ? 1 : 0) - value) > 0.002);
   };
 
   const tick = (now: number) => {
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
     last = now;
-    time = (time + dt) % beat.loop;
+    if (!paused) time = (time + dt) % beat.loop;
     draw(time, dt);
-    frame = requestAnimationFrame(tick);
+    frame = 0;
+    update();
+    if (!frame) last = 0;
   };
 
   const update = () => {
-    const run = visible && !paused && !motion.matches && !document.hidden;
+    const run = visible && (!paused || settling) && !motion.matches && !document.hidden;
     if (run && !frame) {
-      last = 0;
       frame = requestAnimationFrame(tick);
     } else if (!run && frame) {
       cancelAnimationFrame(frame);
       frame = 0;
+      last = 0;
     }
   };
 
@@ -98,13 +105,34 @@ function start(figure: HTMLElement) {
     update();
   };
 
-  button.addEventListener('click', () => {
-    paused = !paused;
+  const setPaused = (value: boolean) => {
+    paused = value;
     button.textContent = paused ? 'Play' : 'Pause';
     button.setAttribute('aria-label', paused ? 'Play the layer animation' : 'Pause the layer animation');
+  };
+
+  button.addEventListener('click', () => {
+    setPaused(!paused);
+    last = 0;
+    draw(time, 0);
     update();
   });
   button.setAttribute('aria-label', 'Pause the layer animation');
+
+  // Choosing a layer holds the spread-out stack on it; Play carries on from there.
+  picks.forEach((pick, index) => {
+    pick?.addEventListener('click', () => {
+      time = beat.firstLayer + (index + 0.5) * beat.perLayer;
+      setPaused(true);
+      if (motion.matches) {
+        draw(time, 1);
+        return;
+      }
+      settling = true;
+      last = 0;
+      update();
+    });
+  });
 
   new IntersectionObserver(([entry]) => {
     visible = entry?.isIntersecting ?? false;

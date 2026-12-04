@@ -5,7 +5,8 @@ import { withBase } from '../lib/paths';
  * One frame pulled apart into its layers, as the trailer shows it: the flat frame tilts, its layers
  * spread out one above another, each lifts as its row lights up, and they fold back into the frame.
  * The list beside the stack is real text. Without script, or with reduced motion, the stack stays
- * spread out and still. A button pauses the loop, and it stops on its own when out of view.
+ * spread out and still. A button pauses the loop, and it stops on its own when out of view. Each
+ * row is a button: choosing one holds the stack on that layer until Play.
  */
 interface Layer {
   /** Only what this layer adds, on a transparent background. Null for a layer drawn with CSS alone. */
@@ -43,19 +44,24 @@ const last = layers.length - 1;
         }
       </div>
     </div>
-    <ol class="stack-list">
+    <div class="stack-list">
+      <p class="stack-hint">Choose a layer to hold it</p>
+      <ol class="stack-layers">
       {
         layers.map((layer, index) => (
           <li style={`--i: ${index}`}>
-            <span class="stack-number" aria-hidden="true">
-              {index + 1}
-            </span>
-            <span class="stack-title">{layer.title}</span>
-            <span class="stack-text">{layer.text}</span>
+            <button class="stack-pick" type="button" aria-pressed="false">
+              <span class="stack-number" aria-hidden="true">
+                {index + 1}
+              </span>
+              <span class="stack-title">{layer.title}</span>
+              <span class="stack-text">{layer.text}</span>
+            </button>
           </li>
         ))
       }
-    </ol>
+      </ol>
+    </div>
     <button class="stack-toggle" type="button" hidden>Pause</button>
   </div>
   <figcaption><slot /></figcaption>
