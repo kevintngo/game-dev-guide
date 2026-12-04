@@ -22,7 +22,7 @@ export const guides: readonly Guide[] = [
     id: 'the-last-lantern',
     title: 'How I made The Last Lantern',
     summary:
-      'A hand-drawn tower defense game. Models on fal made the art, sound and music, and an AI coding agent wrote the code.',
+      'A tower defense game that looks like a ’90s cartoon. Models on fal made the art, sound and music, and an AI coding agent wrote the code.',
     cover: {
       src: '/guides/the-last-lantern/hero.webp',
       alt: 'The Last Lantern in play: a moonlit mountain road winds from a cave to a keep with a great lantern, with towers on stone pads and monsters on the road.',
